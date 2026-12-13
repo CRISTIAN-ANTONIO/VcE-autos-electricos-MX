@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VcE Autos Eléctricos MX | Sistema de Citas Oficial</title>
+  <style>
+    :root {
+      --primary: #00a859;
+      --primary-dark: #007a40;
+      --accent-red: #ce1126;
+      --dark-bg: #121212;
+      --card-bg: #1e1e1e;
+      --text-light: #f4f4f4;
+      --text-muted: #aaa;
+      --border-color: #333;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--dark-bg);
+      color: var(--text-light);
+      line-height: 1.6;
+      background-image: linear-gradient(rgba(18, 18, 18, 0.8), rgba(18, 18, 18, 0.9)), url('carros.png');
+      background-size: cover;
+      background-position: center;
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    header {
+      background: rgba(18, 18, 18, 0.95);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 2px solid var(--primary);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo span {
+      color: var(--text-light);
+    }
+
+    nav a {
+      color: var(--text-light);
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--primary);
+    }
+
+    /* Modal de Registro / Login con Validación Estricta y Fondo de Auto */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+
+    .auth-card {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(10, 15, 30, 0.95)), 
+                  url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=1200&auto=format&fit=crop') no-repeat center center;
+      background-size: cover;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 2.5rem;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.85), 0 0 35px rgba(0, 255, 128, 0.25);
+      border: 1px solid rgba(0, 255, 128, 0.35);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Línea superior decorativa con brillo futurista */
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, #00ff80, #00bfff);
+    }
+
+    .auth-card h2 {
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+      font-size: 2rem;
+      text-shadow: 0 0 10px rgba(0, 168, 89, 0.4);
+    }
+
+    .auth-card p {
+      color: #cbd5e1;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 12px rgba(0, 255, 128, 0.4);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .error-msg {
+      font-size: 0.75rem;
+      color: #ff5252;
+      margin-top: 3px;
+      display: block;
+    }
+
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      margin-top: 0.8rem;
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary);
+      color: #0b0f19;
+      box-shadow: 0 0 15px rgba(0, 255, 128, 0.5);
+    }
+
+    /* ESTILOS BOTONES APAGADOS Y ENCENDIDOS */
+    .btn-off {
+      background: #475569 !important;
+      color: #94a3b8 !important;
+      opacity: 0.4 !important;
+      cursor: not-allowed !important;
+      box-shadow: none !important;
+      border: 1px solid #334155 !important;
+    }
+
+    .btn-cancel-on {
+      background: #334155 !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      cursor: pointer !important;
+    }
+
+    .btn-submit-on {
+      background: var(--primary) !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      cursor: pointer !important;
+      box-shadow: 0 4px 14px rgba(0, 168, 89, 0.4) !important;
+    }
+
+    /* Anuncio de Bienvenida Llamativo */
+    .welcome-banner {
+      display: none;
+      background: linear-gradient(135deg, #0a0e17 0%, #16203a 100%);
+      color: #ffffff;
+      padding: 1.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 2px solid var(--primary);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .welcome-banner::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(0, 255, 128, 0.1) 0%, rgba(10, 14, 23, 0) 70%);
+      transform: rotate(30deg);
+      z-index: 1;
+    }
+
+    .welcome-content {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .welcome-text {
+      font-size: 1.3rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin: 0;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .welcome-text span#bannerUser {
+      color: var(--primary);
+      background: linear-gradient(90deg, #00ff80, #00bfff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+      position: relative;
+    }
+
+    .welcome-tagline {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      font-weight: 500;
+      display: block;
+      margin-top: 5px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Hero Section */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 4rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      gap: 2rem;
+    }
+
+    .hero-text h1 {
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .hero-text h1 span {
+      color: var(--primary);
+    }
+
+    .hero-text p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      font-size: 1.1rem;
+    }
+
+    .flag-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #006847 33%, #ffffff 33%, #ffffff 66%, #ce1126 66%);
+      color: #000;
+      font-weight: bold;
+      padding: 0.3rem 0.8rem;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+    }
+
+    .hero-img-container {
+      position: relative;
+      text-align: center;
+    }
+
+    .hero-img-container img {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 12px;
+      border: 3px solid var(--primary);
+      box-shadow: 0 0 20px rgba(0, 168, 89, 0.4);
+    }
+
+    /* Secciones Generales */
+    section {
+      padding: 4rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.2rem;
+      margin-bottom: 2.5rem;
+      color: var(--primary);
+      position: relative;
+    }
+
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 4px;
+      background: var(--primary);
+      margin: 0.5rem auto 0;
+    }
+
+    /* Catálogo Grid - Tarjetas compactas */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .car-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .car-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 168, 89, 0.25);
+    }
+
+    .car-card img {
+      width: 100%;
+      height: 140px;
+      object-fit: contain;
+      background-color: #161616;
+      padding: 5px;
+    }
+
+    .car-info {
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .car-title {
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .car-desc {
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      margin-bottom: 0.8rem;
+      flex-grow: 1;
+    }
+
+    .car-specs {
+      font-size: 0.78rem;
+      color: var(--primary);
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+    }
+
+    .car-price {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 0.8rem;
+    }
+
+    .card-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .btn-buy {
+      background: var(--primary);
+      color: white;
+      padding: 0.5rem;
+      font-size: 0.85rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-buy:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-test {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 0.5rem;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-test:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* SUCURSALES GRID */
+    .branches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    .branch-box {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .branch-box h3 {
+      color: var(--primary);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+    }
+
+    .branch-box ul {
+      list-style: none;
+      color: var(--text-muted);
+    }
+
+    .branch-box li {
+      margin-bottom: 0.8rem;
+      font-size: 0.95rem;
+    }
+
+    .branch-box strong {
+      color: var(--text-light);
+    }
+
+    /* MODAL DE AGENDAR CITA */
+    .checkout-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.85);
+      z-index: 2500;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .checkout-card {
+      background: var(--card-bg);
+      padding: 1.5rem 2rem;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+      position: relative;
+    }
+
+    .checkout-card h2 {
+      color: var(--primary);
+      font-size: 1.3rem;
+      margin-bottom: 0.8rem;
+    }
+
+    /* MODAL DE INTERIORES - PRUEBA DE MANEJO */
+    .interiors-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.90);
+      z-index: 2800;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .interiors-card {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 850px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 20px 40px rgba(0, 168, 89, 0.3);
+      position: relative;
+    }
+
+    .interiors-card h2 {
+      color: var(--primary);
+      font-size: 1.5rem;
+      margin-bottom: 0.4rem;
+      text-align: center;
+    }
+
+    .interiors-card p.subtitle {
+      color: var(--text-muted);
+      text-align: center;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .interiors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .interior-item {
+      background: #252525;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #333;
+      transition: transform 0.3s;
+    }
+
+    .interior-item:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+    }
+
+    .interior-item img {
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      background: #161616;
+      padding: 5px;
+    }
+
+    .interior-info {
+      padding: 1rem;
+    }
+
+    .interior-info h4 {
+      color: #fff;
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .interior-info p {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    /* TICKET DE CITA CON FONDO DE AUTO */
+    .ticket-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.85);
+      z-index: 3000;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .ticket-card {
+      background: linear-gradient(rgba(18, 18, 18, 0.90), rgba(18, 18, 18, 0.92)), 
+                  url('VcE Sedan Ejecutivo.png');
+      background-size: cover;
+      background-position: center;
+      color: #ffffff;
+      padding: 22px 28px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 15px 35px rgba(0, 168, 89, 0.4);
+      text-align: left;
+      position: relative;
+      border-top: 6px solid var(--primary);
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.3);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .ticket-body p {
+      font-size: 0.83rem;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+
+    .ticket-body strong {
+      color: #f8fafc;
+    }
+
+    .ticket-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+    }
+
+    .ticket-body th, .ticket-body td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 0.8rem;
+      color: #e2e8f0;
+    }
+
+    .ticket-body th {
+      background: rgba(0, 168, 89, 0.25);
+      color: #ffffff;
+    }
+
+    .ticket-stamp {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      padding: 5px 14px;
+      border-radius: 15px;
+      font-weight: bold;
+      font-size: 0.75rem;
+      margin-top: 8px;
+    }
+
+    footer {
+      background: #0a0a0a;
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      margin-top: 3rem;
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Modal Autenticación / Registro con Validación Estricta y Diseño Mejorado -->
+  <div class="modal-overlay" id="authModal">
+    <div class="auth-card">
+      <h2 id="modalTitle">Registro de Usuario</h2>
+      <p id="modalSub">Ingresa tus datos con nombre y apellido real y un correo válido.</p>
+      
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div class="form-group" id="nameGroup">
+          <label for="userName">Nombre Completo (Nombre y Apellido)</label>
+          <input type="text" id="userName" placeholder="Ej. Cristian Carreón" oninput="validarRegistro()" required>
+          <span class="error-msg" id="errRegName"></span>
+        </div>
+        <div class="form-group">
+          <label for="userEmail">Correo Electrónico Válido</label>
+          <input type="email" id="userEmail" placeholder="correo@ejemplo.com" oninput="validarRegistro()" required>
+          <span class="error-msg" id="errRegEmail"></span>
+        </div>
+        <div class="form-group">
+          <label for="userPass">Contraseña Segura</label>
+          <input type="password" id="userPass" placeholder="••••••••" oninput="validarRegistro()" required>
+          <span class="error-msg" id="errRegPass"></span>
+        </div>
+        
+        <button type="submit" class="btn btn-off" id="submitBtn" disabled>Registrarse e Ingresar</button>
+        <button type="button" class="btn btn-secondary" onclick="toggleAuthMode()" id="toggleBtn">¿Ya tienes cuenta? Inicia Sesión</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANTALLA: MODAL DE PRUEBA DE MANEJO -->
+  <div class="interiors-overlay" id="interiorsModal">
+    <div class="interiors-card">
+      <h2 id="testDriveTitle">Prueba de Manejo e Interiores</h2>
+      <p class="subtitle" id="testDriveSub">Explora los detalles de cabina y confort para este modelo.</p>
+      
+      <div class="interiors-grid" id="interiorsContainer">
+        <!-- Las fotos de interiores aparecen dinámicamente aquí -->
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn" style="background: #334155; width: auto; padding: 0.6rem 1.2rem;" onclick="cerrarInteriores()">Cerrar</button>
+        <button type="button" class="btn" style="width: auto; padding: 0.6rem 1.5rem;" onclick="continuarAgendarDesdePrueba()">Agendar Cita de Prueba</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 1: FORMULARIO DE AGENDAR CITA -->
+  <div class="checkout-overlay" id="checkoutModal">
+    <div class="checkout-card">
+      <h2 id="chkCarTitle">Agendar Cita Oficial</h2>
+      
+      <form id="checkoutForm" onsubmit="procesarCitaFinal(event)">
+        <div class="form-group">
+          <label>Nombre Completo del Solicitante</label>
+          <input type="text" id="chkName" placeholder="Ej. Cristian Carreón Alvarado" oninput="validarSistemaEstricto()" required>
+          <span class="error-msg" id="errName"></span>
+        </div>
+
+        <div class="form-group">
+          <label>Ciudad de Sucursal a Visitar</label>
+          <input type="text" id="chkCity" placeholder="Ej. Delicias, Chihuahua" oninput="validarSistemaEstricto()" required>
+          <span class="error-msg" id="errCity"></span>
+        </div>
+
+        <div class="form-group">
+          <label>Dirección Física de Domicilio</label>
+          <input type="text" id="chkAddress" placeholder="Ej. Privada del Parque #120" oninput="validarSistemaEstricto()" required>
+          <span class="error-msg" id="errAddress"></span>
+        </div>
+
+        <div class="form-group">
+          <label>Teléfono de Contacto (10 Dígitos)</label>
+          <input type="tel" id="chkPhone" placeholder="6391353728" maxlength="10" oninput="validarSistemaEstricto()" required>
+          <span class="error-msg" id="errPhone"></span>
+        </div>
+
+        <div class="form-group">
+          <label>Fecha y Hora Deseada para la Cita</label>
+          <input type="date" id="chkDate" onchange="validarSistemaEstricto()" required style="background: #2a2a2a; color: #fff; border: 1px solid var(--border-color); padding: 0.5rem; border-radius: 6px; width: 100%;">
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 1.2rem;">
+          <button type="button" id="btnCancelar" class="btn btn-off" disabled onclick="cerrarCheckout()">Cancelar</button>
+          <button type="submit" id="btnContinuar" class="btn btn-off" disabled>Confirmar y Agendar Cita</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANTALLA 2: TICKET DE COMPROBANTE DE CITA -->
+  <div class="ticket-overlay" id="ticketModal">
+    <div class="ticket-card">
+      <div class="ticket-header">
+        <div>
+          <h3 style="color:var(--primary); margin:0; font-size:1.15rem; text-shadow: 0 2px 4px rgba(0,0,0,0.6);">VcE Autos Eléctricos MX</h3>
+          <p style="font-size:0.7rem; color:#cbd5e1; margin:0;">Comprobante de Cita</p>
+        </div>
+        <div style="text-align: right;">
+          <h5 style="margin:0; color:#f8fafc; font-size:0.8rem;" id="tktFolio">FOLIO: C-20261108-001</h5>
+          <p style="font-size:0.7rem; color:#cbd5e1; margin:0;" id="tktDate">Fecha: 8/11/2026</p>
+        </div>
+      </div>
+
+      <div class="ticket-body">
+        <p><strong>Solicitante:</strong> <span id="tktClient" style="color: #ffffff; font-weight:600;">Cliente</span></p>
+        <p><strong>Ciudad / Sucursal:</strong> <span id="tktCity" style="color: #ffffff;">Delicias</span></p>
+        <p><strong>Secretario/a Asignado/a:</strong> <span id="tktSecretary" style="color: #4ade80; font-weight: bold;">Personal Asignado</span></p>
+        <p><strong>Dirección de Sucursal:</strong> <span id="tktAddress" style="color: #ffffff;">Ubicación Oficial VcE</span></p>
+        <p><strong>Teléfono Verificado:</strong> <span id="tktPhone" style="color: #ffffff;">6391353728</span></p>
+        <p><strong>Fecha y Hora:</strong> <span id="tktAppointmentDate" style="color: #4ade80; font-weight: bold;">Por Asignar</span></p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Vehículo de Interés</th>
+              <th>Trámite</th>
+              <th>Precio Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td id="tktCarName" style="font-weight: bold; color: #fff;">Auto Eléctrico</td>
+              <td>Prueba y Asesoría</td>
+              <td id="tktAmount" style="font-weight:bold; color:#4ade80;">0 MXN</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="background: rgba(0, 168, 89, 0.25); padding:8px 10px; border-radius:4px; font-size:0.75rem; color:#e2e8f0; border-left: 3px solid var(--primary);">
+          🔒 Presenta identificación oficial y este comprobante en la sucursal.
+        </div>
+
+        <div style="text-align: center;">
+          <span class="ticket-stamp">✔ CITA OFICIAL CONFIRMADA</span>
+        </div>
+      </div>
+
+      <div style="margin-top:12px; text-align:right;">
+        <button onclick="cerrarTicket()" style="padding:6px 12px; background:#334155; color:white; border:none; border-radius:4px; cursor:pointer; font-weight:bold; font-size:0.8rem;">Cerrar</button>
+        <button onclick="window.print()" style="padding:6px 12px; background:var(--primary); color:white; border:none; border-radius:4px; cursor:pointer; font-weight:bold; font-size:0.8rem; margin-left:6px;">🖨️ Imprimir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      VcE <span>Autos Eléctricos MX</span>
+    </div>
+    <nav>
+      <a href="#inicio">Inicio</a>
+      <a href="#catalogo">Catálogo VcE</a>
+      <a href="#sucursales">Sucursales</a>
+    </nav>
+  </header>
+
+  <!-- ANUNCIO DE BIENVENIDA MEJORADO -->
+  <div class="welcome-banner" id="welcomeBanner">
+    <div class="welcome-content">
+      <div style="text-align: center;">
+        <p class="welcome-text">HOLA, <span id="bannerUser"></span></p>
+        <span class="welcome-tagline">Gracias por ser parte del futuro de la electromovilidad con VcE.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección Inicio / Hero -->
+  <section class="hero" id="inicio">
+    <div class="hero-text">
+      <div class="flag-badge">100% Hecho en México 🇲🇽</div>
+      <h1>Ingeniería Eléctrica Nacional de <span>Alto Rendimiento</span></h1>
+      <p>Impulsando el crecimiento de tu movilidad. Vehículos eléctricos diseñados y ensamblados en México con tecnología de vanguardia tri-motor VcE, ofreciendo máxima autonomía, sustentabilidad e innovación automotriz.</p>
+      <a href="#catalogo" class="btn" style="display:inline-block; width:auto; padding: 0.8rem 1.8rem; text-decoration: none;">Explorar Catálogo VcE</a>
+    </div>
+    <div class="hero-img-container">
+      <img src="carros.png" alt="Flota de Autos Eléctricos VcE en Exhibición">
+      <p style="font-size:0.8rem; color:var(--text-muted); margin-top:5px;">Flota Oficial VcE - Showroom y Exhibición</p>
+    </div>
+  </section>
+
+  <!-- Sección Catálogo -->
+  <section id="catalogo">
+    <h2 class="section-title">Catálogo Oficial VcE</h2>
+    <div class="catalog-grid" id="carCatalog">
+      <!-- Los autos se cargan dinámicamente -->
+    </div>
+  </section>
+
+  <!-- Sección Sucursales -->
+  <section id="sucursales">
+    <h2 class="section-title">Nuestras Sucursales</h2>
+    <div class="branches-grid">
+      <div class="branch-box">
+        <h3>Showroom Victoria, Tamps.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Blvd. Praxedis Balboa #1500, Col. Centro, C.P. 87000, Cd. Victoria, Tamps.</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> victoria.showroom@autoselectricos.mx</li>
+        </ul>
+      </div>
+
+      <div class="branch-box">
+        <h3>Showroom Monterrey, N.L.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Lázaro Cárdenas #2400, Col. Valle Oriente, C.P. 66269, San Pedro Garza García, N.L.</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> monterrey.showroom@autoselectricos.mx</li>
+        </ul>
+      </div>
+
+      <div class="branch-box">
+        <h3>Showroom CDMX (Polanco)</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Presidente Masaryk #350, Col. Polanco III Sección, C.P. 11550, CDMX.</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> cdmx.showroom@autoselectricos.mx</li>
+        </ul>
+      </div>
+
+      <div class="branch-box">
+        <h3>Showroom Torreón, Coah.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Blvd. Independencia #1300 Oriente, Col. Los Ángeles, C.P. 27140, Torreón, Coah.</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> torreon.showroom@autoselectricos.mx</li>
+        </ul>
+      </div>
+
+      <div class="branch-box">
+        <h3>Showroom San Luis Potosí</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Venustiano Carranza #1250, Col. Tequisquiapan, C.P. 78250, San Luis Potosí, S.L.P.</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> slp.showroom@autoselectricos.mx</li>
+        </ul>
+      </div>
+
+      <div class="branch-box">
+        <h3>Showroom Guanajuato, Gto.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Calle Ponciano Aguilar #12, Col. Zona Centro, C.P. 36000, Guanajuato, Gto.</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> guanajuato.showroom@autoselectricos.mx</li>
+        </ul>
+      </div>
+
+      <div class="branch-box">
+        <h3>Showroom Guadalajara, Jal.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Las Américas #1545, Col. Providencia, C.P. 44630, Guadalajara, Jal.</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> jalisco.showroom@autoselectricos.mx</li>
+        </ul>
+      </div>
+
+      <div class="branch-box">
+        <h3>Showroom Chihuahua Capital</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Universidad #2300, Col. Altavista, C.P. 31200, Chihuahua, Chih.</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> chihuahua.showroom@autoselectricos.mx</li>
+        </ul>
+      </div>
+
+      <div class="branch-box">
+        <h3>Showroom Delicias, Chih.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Tecnológico S/N, Col. Lote 4, C.P. 33000, Delicias, Chih.</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> delicias.showroom@autoselectricos.mx</li>
+        </ul>
+      </div>
+
+      <div class="branch-box">
+        <h3>Showroom Juárez, Chih.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Paseo Triunfo de la República #4450, Col. Partido Escobedo, C.P. 32330, Cd. Juárez, Chih.</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> juarez.showroom@autoselectricos.mx</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 VcE Autos Eléctricos MX - Todos los derechos reservados.</p>
+    <p style="font-size: 0.85rem; margin-top: 5px;">Sistema de Citas VcE | Tel: 6391353728</p>
+  </footer>
+
+  <!-- Script de Control -->
+  <script>
+    const vceCars = [
+      { 
+        id: 1, 
+        name: "VcE Vision City 2026", 
+        desc: "El primer automóvil 100% eléctrico hecho en México con barra LED 'Horizonte Azteca'.", 
+        specs: "Batería 72 kWh | 480 km Autonomía | 340 HP", 
+        price: "$679,900 MXN", 
+        img: "VcE Vision City 2026.png",
+        interiores: [
+          { name: "Consola Central OLED 15", desc: "Pantalla táctil principal de alta definición con asistente de voz integrado.", img: "Consola Central OLED 15.png" },
+          { name: "Asientos Confort Ecológico", desc: "Tapicería en textiles sustentables de alta calidad con soporte ergonómico avanzado.", img: "Asientos Confort Ecológico.png" },
+          { name: "Volante Multifunción Háptico", desc: "Mandos táctiles integrados con retroalimentación para control de piloto autónomo.", img: "Volante Multifunción Háptico.png" }
+        ]
+      },
+      { 
+        id: 2, 
+        name: "VcE EVO 2027 Todoterreno", 
+        desc: "Pick-up eléctrica 4x4 tri-motor con Modo Cangrejo integrado.", 
+        specs: "Batería 120 kWh | 550 km Autonomía | 820 HP", 
+        price: "$2,199,000 MXN", 
+        img: "VcE EVO 2027 Todoterreno.png",
+        interiores: [
+          { name: "Consola Central OLED 15", desc: "Monitoreo off-road en tiempo real con inclinómetros digitales y cámaras.", img: "Consola Central OLED 15.png" },
+          { name: "Asientos Confort Ecológico", desc: "Superficies reforzadas de alta durabilidad y fácil limpieza para uso rudo.", img: "Asientos Confort Ecológico.png" },
+          { name: "Volante Multifunción Háptico", desc: "Agarre reforzado y selectores rápidos de modos de tracción 4x4.", img: "Volante Multifunción Háptico.png" }
+        ]
+      },
+      { 
+        id: 3, 
+        name: "VcE GT Sport Tricolor", 
+        desc: "Deportivo de alta eficiencia con aceleración instantánea y tracción inteligente.", 
+        specs: "Batería 90 kWh | 510 km Autonomía | 650 HP", 
+        price: "$1,450,000 MXN", 
+        img: "VcE GT Sport Tricolor.png",
+        interiores: [
+          { name: "Consola Central OLED 15", desc: "Telemetría de pista en vivo con cronómetros y gráficos de fuerzas G.", img: "Consola Central OLED 15.png" },
+          { name: "Asientos Confort Ecológico", desc: "Diseño deportivo tipo cubo con sujeción lateral optimizada para altas velocidades.", img: "Asientos Confort Ecológico.png" },
+          { name: "Volante Multifunción Háptico", desc: "Volante con levas de regeneración y selector de modos de manejo en pista.", img: "Volante Multifunción Háptico.png" }
+        ]
+      },
+      { 
+        id: 4, 
+        name: "VcE Delicias Urban", 
+        desc: "Compacto eficiente pensado para trayectos urbanos diarios con mínimo consumo.", 
+        specs: "Batería 45 kWh | 320 km Autonomía | 180 HP", 
+        price: "$489,000 MXN", 
+        img: "VcE Delicias Urban.png",
+        interiores: [
+          { name: "Consola Central OLED 15", desc: "Interfaz simplificada para navegación urbana eficiente y control multimedia.", img: "Consola Central OLED 15.png" },
+          { name: "Asientos Confort Ecológico", desc: "Confort maximizado para el tráfico diario con materiales suaves y transpirables.", img: "Asientos Confort Ecológico.png" },
+          { name: "Volante Multifunción Háptico", desc: "Diseño compacto de fácil maniobrabilidad con asistencia eléctrica sensible.", img: "Volante Multifunción Háptico.png" }
+        ]
+      },
+      { 
+        id: 5, 
+        name: "VcE Carga Pro Van", 
+        desc: "Vehículo utilitario de carga comercial 100% eléctrico para logística urbana.", 
+        specs: "Batería 80 kWh | 400 km Autonomía | 260 HP", 
+        price: "$890,000 MXN", 
+        img: "VcE Carga Pro Van.png",
+        interiores: [
+          { name: "Consola Central OLED 15", desc: "Sistema de gestión de flotas y cámaras de punto ciego perimetrales.", img: "Consola Central OLED 15.png" },
+          { name: "Asientos Confort Ecológico", desc: "Asiento de operador ergonómico diseñado para largas jornadas de reparto.", img: "Asientos Confort Ecológico.png" },
+          { name: "Volante Multifunción Háptico", desc: "Mandos directos para control crucero adaptativo y llamadas de ruta.", img: "Volante Multifunción Háptico.png" }
+        ]
+      },
+      { 
+        id: 6, 
+        name: "VcE SUV Horizon 7", 
+        desc: "SUV familiar de 3 filas de asientos con carga rápida y asistentes autónomos.", 
+        specs: "Batería 100 kWh | 520 km Autonomía | 450 HP", 
+        price: "$1,299,000 MXN", 
+        img: "VcE SUV Horizon 7.png",
+        interiores: [
+          { name: "Consola Central OLED 15", desc: "Centro de control familiar con perfiles personalizados para cada pasajero.", img: "Consola Central OLED 15.png" },
+          { name: "Asientos Confort Ecológico", desc: "Tres filas de asientos reclinables con climatización independiente.", img: "Asientos Confort Ecológico.png" },
+          { name: "Volante Multifunción Háptico", desc: "Seguridad activa centralizada y control de asistentes de carril.", img: "Volante Multifunción Háptico.png" }
+        ]
+      },
+      { 
+        id: 7, 
+        name: "VcE Roadster Primera Sangre", 
+        desc: "Superdeportivo eléctrico de edición limitada con chasis liviano artesanal.", 
+        specs: "Batería 105 kWh | 600 km Autonomía | 900 HP", 
+        price: "$2,850,000 MXN", 
+        img: "VcE Roadster Primera Sangre.png",
+        interiores: [
+          { name: "Consola Central OLED 15", desc: "Panel de control minimalista con modo Hyper-Boost de activación táctil.", img: "Consola Central OLED 15.png" },
+          { name: "Asientos Confort Ecológico", desc: "Asientos monocoque ultraligeros con acabados artesanales exclusivos.", img: "Asientos Confort Ecológico.png" },
+          { name: "Volante Multifunción Háptico", desc: "Comandos estilo aviación para una experiencia de conducción extrema.", img: "Volante Multifunción Háptico.png" }
+        ]
+      },
+      { 
+        id: 8, 
+        name: "VcE Cross Country 4x4", 
+        desc: "Crossover aventurero adaptado para caminos difíciles y terrenos variados.", 
+        specs: "Batería 85 kWh | 460 km Autonomía | 380 HP", 
+        price: "$980,000 MXN", 
+        img: "VcE Cross Country 4x4.png",
+        interiores: [
+          { name: "Consola Central OLED 15", desc: "Mapas topográficos offline y monitoreo satelital de rutas complejas.", img: "Consola Central OLED 15.png" },
+          { name: "Asientos Confort Ecológico", desc: "Tapicería lavable resistente a la humedad, lodo y polvo del exterior.", img: "Asientos Confort Ecológico.png" },
+          { name: "Volante Multifunción Háptico", desc: "Agarre texturizado antideslizante para manejo en terrenos irregulares.", img: "Volante Multifunción Háptico.png" }
+        ]
+      },
+      { 
+        id: 9, 
+        name: "VcE Sedan Ejecutivo", 
+        desc: "Elegancia corporativa con telemetría de alto voltaje e interiores sustentables.", 
+        specs: "Batería 78 kWh | 490 km Autonomía | 310 HP", 
+        price: "$1,050,000 MXN", 
+        img: "VcE Sedan Ejecutivo.png",
+        interiores: [
+          { name: "Consola Central OLED 15", desc: "Interfaz ejecutiva con sincronización de agenda corporativa y conferencias.", img: "Consola Central OLED 15.png" },
+          { name: "Asientos Confort Ecológico", desc: "Ajuste eléctrico multi-posición con función de masaje y calefacción.", img: "Asientos Confort Ecológico.png" },
+          { name: "Volante Multifunción Háptico", desc: "Elegante diseño forrado en materiales sustentables con detalles cromados.", img: "Volante Multifunción Háptico.png" }
+        ]
+      },
+      { 
+        id: 10, 
+        name: "VcE Micro City Z", 
+        desc: "Movilidad urbana ágil de costo reducido para trayectos metropolitanos.", 
+        specs: "Batería 30 kWh | 220 km Autonomía | 120 HP", 
+        price: "$349,000 MXN", 
+        img: "VcE Micro City Z.png",
+        interiores: [
+          { name: "Consola Central OLED 15", desc: "Pantalla compacta interactiva con soporte optimizado para smartphone.", img: "Consola Central OLED 15.png" },
+          { name: "Asientos Confort Ecológico", desc: "Optimización de espacio inteligente con diseño ergonómico urbano.", img: "Asientos Confort Ecológico.png" },
+          { name: "Volante Multifunción Háptico", desc: "Dirección ligera y directa para estacionamiento en espacios reducidos.", img: "Volante Multifunción Háptico.png" }
+        ]
+      }
+    ];
+
+    let isLoginMode = false;
+    let autoEnProceso = { name: "", price: "" };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCatalog();
+    });
+
+    function renderCatalog() {
+      const container = document.getElementById("carCatalog");
+      container.innerHTML = vceCars.map(car => `
+        <div class="car-card">
+          <img src="${car.img}" alt="${car.name}">
+          <div class="car-info">
+            <h3 class="car-title">${car.name}</h3>
+            <p class="car-desc">${car.desc}</p>
+            <div class="car-specs">${car.specs}</div>
+            <div class="car-price">${car.price}</div>
+            <div class="card-buttons">
+              <button class="btn-buy" onclick="iniciarCita('${car.name}', '${car.price}')">📅 Agendar Cita</button>
+              <button class="btn-test" onclick="agendarPrueba(${car.id})">🚗 Prueba Manejo</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleAuthMode() {
+      isLoginMode = !isLoginMode;
+      const modalTitle = document.getElementById("modalTitle");
+      const modalSub = document.getElementById("modalSub");
+      const nameGroup = document.getElementById("nameGroup");
+      const submitBtn = document.getElementById("submitBtn");
+      const toggleBtn = document.getElementById("toggleBtn");
+
+      if (isLoginMode) {
+        modalTitle.textContent = "Iniciar Sesión";
+        modalSub.textContent = "Ingresa con tus credenciales de Autos Eléctricos MX (VcE).";
+        nameGroup.style.display = "none";
+        document.getElementById("userName").removeAttribute("required");
+        submitBtn.textContent = "Entrar";
+        toggleBtn.textContent = "¿No tienes cuenta? Regístrate";
+      } else {
+        modalTitle.textContent = "Registro de Usuario";
+        modalSub.textContent = "Ingresa tus datos con nombre y apellido real y un correo válido.";
+        nameGroup.style.display = "block";
+        document.getElementById("userName").setAttribute("required", "true");
+        submitBtn.textContent = "Registrarse e Ingresar";
+        toggleBtn.textContent = "¿Ya tienes cuenta? Inicia Sesión";
+      }
+      validarRegistro();
+    }
+
+    function validarRegistro() {
+      const email = document.getElementById("userEmail").value.trim();
+      const pass = document.getElementById("userPass").value.trim();
+      const submitBtn = document.getElementById("submitBtn");
+      
+      const errRegName = document.getElementById("errRegName");
+      const errRegEmail = document.getElementById("errRegEmail");
+      const errRegPass = document.getElementById("errRegPass");
+
+      let valido = true;
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        errRegEmail.textContent = "⚠️ Ingrese un correo electrónico válido.";
+        valido = false;
+      } else {
+        errRegEmail.textContent = "";
+      }
+
+      if (!isLoginMode) {
+        const name = document.getElementById("userName").value.trim();
+        const parts = name.split(/\s+/);
+        if (parts.length < 2 || parts[0].length < 2 || parts[1].length < 2) {
+          errRegName.textContent = "⚠️ Ingrese nombre y apellido.";
+          valido = false;
+        } else {
+          errRegName.textContent = "";
+        }
+      } else {
+        errRegName.textContent = "";
+      }
+
+      if (pass.length < 4) {
+        errRegPass.textContent = "⚠️ Mínimo 4 caracteres.";
+        valido = false;
+      } else {
+        errRegPass.textContent = "";
+      }
+
+      if (valido) {
+        submitBtn.className = "btn btn-submit-on";
+        submitBtn.removeAttribute("disabled");
+      } else {
+        submitBtn.className = "btn btn-off";
+        submitBtn.setAttribute("disabled", "true");
+      }
+    }
+
+    function handleAuth(event) {
+      event.preventDefault();
+      const email = document.getElementById("userEmail").value;
+      const name = isLoginMode ? email.split('@')[0] : document.getElementById("userName").value;
+
+      document.getElementById("authModal").style.display = "none";
+      const banner = document.getElementById("welcomeBanner");
+      document.getElementById("bannerUser").textContent = name.toUpperCase();
+      banner.style.display = "block";
+      
+      document.getElementById("chkName").value = name;
+      document.getElementById("chkPhone").value = "6391353728";
+      validarSistemaEstricto();
+    }
+
+    function iniciarCita(nombreAuto, precioAuto) {
+      autoEnProceso.name = nombreAuto;
+      autoEnProceso.price = precioAuto;
+      document.getElementById("chkCarTitle").textContent = "Agendar Cita para: " + nombreAuto;
+      document.getElementById("checkoutModal").style.display = "flex";
+      validarSistemaEstricto();
+    }
+
+    function agendarPrueba(carId) {
+      const autoEncontrado = vceCars.find(c => c.id === carId);
+      if (!autoEncontrado) return;
+
+      autoEnProceso.name = autoEncontrado.name;
+      autoEnProceso.price = autoEncontrado.price;
+
+      document.getElementById("testDriveTitle").textContent = "Prueba de Manejo e Interiores: " + autoEncontrado.name;
+      document.getElementById("testDriveSub").textContent = "Conoce los elementos de cabina y confort para " + autoEncontrado.name;
+
+      const container = document.getElementById("interiorsContainer");
+      container.innerHTML = autoEncontrado.interiores.map(item => `
+        <div class="interior-item">
+          <img src="${item.img}" alt="${item.name}">
+          <div class="interior-info">
+            <h4>${item.name}</h4>
+            <p>${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById("interiorsModal").style.display = "flex";
+    }
+
+    function cerrarInteriores() {
+      document.getElementById("interiorsModal").style.display = "none";
+    }
+
+    function continuarAgendarDesdePrueba() {
+      document.getElementById("interiorsModal").style.display = "none";
+      document.getElementById("chkCarTitle").textContent = "Agendar Cita de Prueba: " + autoEnProceso.name;
+      document.getElementById("checkoutModal").style.display = "flex";
+      validarSistemaEstricto();
+    }
+
+    function cerrarCheckout() {
+      document.getElementById("checkoutModal").style.display = "none";
+    }
+
+    function validarSistemaEstricto() {
+      const name = document.getElementById("chkName").value.trim();
+      const city = document.getElementById("chkCity").value.trim().toLowerCase();
+      const address = document.getElementById("chkAddress").value.trim();
+      const phone = document.getElementById("chkPhone").value.trim();
+      const date = document.getElementById("chkDate").value;
+      
+      const errName = document.getElementById("errName");
+      const errCity = document.getElementById("errCity");
+      const errAddress = document.getElementById("errAddress");
+      const errPhone = document.getElementById("errPhone");
+
+      const btnCancelar = document.getElementById("btnCancelar");
+      const btnContinuar = document.getElementById("btnContinuar");
+
+      let valido = true;
+
+      const parts = name.split(/\s+/);
+      if (parts.length < 2) {
+        errName.textContent = "⚠️ Ingrese nombre y apellido.";
+        valido = false;
+      } else {
+        errName.textContent = "";
+      }
+
+      const sucursalesValidas = ['delicias', 'juárez', 'juarez', 'chihuahua', 'monterrey', 'cdmx', 'torreón', 'torreon', 'san luis potosí', 'san luis potosi', 'guanajuato', 'victoria', 'guadalajara', 'jalisco'];
+      const esCiudadValida = sucursalesValidas.some(suc => city.includes(suc));
+      if (!esCiudadValida || city.length < 4) {
+        errCity.textContent = "⚠️ Sucursal oficial requerida.";
+        valido = false;
+      } else {
+        errCity.textContent = "";
+      }
+
+      if (address.length < 5) {
+        errAddress.textContent = "⚠️ Dirección requerida.";
+        valido = false;
+      } else {
+        errAddress.textContent = "";
+      }
+
+      const phoneRegex = /^\d{10}$/;
+      if (!phoneRegex.test(phone)) {
+        errPhone.textContent = "⚠️ Exactamente 10 dígitos.";
+        valido = false;
+      } else {
+        errPhone.textContent = "";
+      }
+
+      if (!date) {
+        valido = false;
+      }
+
+      if (valido) {
+        btnCancelar.className = "btn btn-cancel-on";
+        btnCancelar.removeAttribute("disabled");
+
+        btnContinuar.className = "btn btn-submit-on";
+        btnContinuar.removeAttribute("disabled");
+      } else {
+        btnCancelar.className = "btn btn-off";
+        btnCancelar.setAttribute("disabled", "true");
+
+        btnContinuar.className = "btn btn-off";
+        btnContinuar.setAttribute("disabled", "true");
+      }
+    }
+
+    function obtenerDatosSucursal(ciudad) {
+      const c = ciudad.toLowerCase();
+      if (c.includes('delicias')) {
+        return { secretario: 'Paco Valverde', direccionReal: 'Av. Tecnológico S/N, Col. Lote 4, C.P. 33000, Delicias, Chih.' };
+      } else if (c.includes('juárez') || c.includes('juarez')) {
+        return { secretario: 'Álex Usero', direccionReal: 'Av. Paseo Triunfo de la República #4450, Col. Partido Escobedo, C.P. 32330, Cd. Juárez, Chih.' };
+      } else if (c.includes('chihuahua')) {
+        return { secretario: 'Javier Ballesteros', direccionReal: 'Av. Universidad #2300, Col. Altavista, C.P. 31200, Chihuahua, Chih.' };
+      } else if (c.includes('monterrey')) {
+        return { secretario: 'Paco Valero', direccionReal: 'Av. Lázaro Cárdenas #2400, Col. Valle Oriente, C.P. 66269, San Pedro Garza García, N.L.' };
+      } else if (c.includes('cdmx') || c.includes('polanco')) {
+        return { secretario: 'Álex Usero', direccionReal: 'Av. Presidente Masaryk #350, Col. Polanco III Sección, C.P. 11550, CDMX.' };
+      } else if (c.includes('torreón') || c.includes('torreon')) {
+        return { secretario: 'Paco Valverde', direccionReal: 'Blvd. Independencia #1300 Oriente, Col. Los Ángeles, C.P. 27140, Torreón, Coah.' };
+      } else if (c.includes('san luis')) {
+        return { secretario: 'Javier Ballesteros', direccionReal: 'Av. Venustiano Carranza #1250, Col. Tequisquiapan, C.P. 78250, San Luis Potosí, S.L.P.' };
+      } else if (c.includes('guanajuato')) {
+        return { secretario: 'Paco Valero', direccionReal: 'Calle Ponciano Aguilar #12, Col. Zona Centro, C.P. 36000, Guanajuato, Gto.' };
+      } else if (c.includes('guadalajara') || c.includes('jalisco')) {
+        return { secretario: 'Álex Usero', direccionReal: 'Av. Las Américas #1545, Col. Providencia, C.P. 44630, Guadalajara, Jal.' };
+      } else if (c.includes('victoria')) {
+        return { secretario: 'Javier Ballesteros', direccionReal: 'Blvd. Praxedis Balboa #1500, Col. Centro, C.P. 87000, Cd. Victoria, Tamps.' };
+      } else {
+        return { secretario: 'Paco Valverde', direccionReal: 'Sucursal General VcE Autos Eléctricos MX' };
+      }
+    }
+
+    function procesarCitaFinal(event) {
+      event.preventDefault();
+      
+      const nombre = document.getElementById("chkName").value;
+      const ciudad = document.getElementById("chkCity").value;
+      const telefono = document.getElementById("chkPhone").value;
+      const fechaCita = document.getElementById("chkDate").value;
+
+      const datosSucursal = obtenerDatosSucursal(ciudad);
+
+      const folio = 'C-202611' + Math.floor(100 + Math.random() * 900);
+      const fechaHoy = new Date().toLocaleDateString('es-MX');
+
+      document.getElementById("tktFolio").textContent = "FOLIO: " + folio;
+      document.getElementById("tktDate").textContent = "Fecha: " + fechaHoy;
+      document.getElementById("tktClient").textContent = nombre;
+      document.getElementById("tktCity").textContent = ciudad;
+      document.getElementById("tktSecretary").textContent = datosSucursal.secretario;
+      document.getElementById("tktAddress").textContent = datosSucursal.direccionReal;
+      document.getElementById("tktPhone").textContent = telefono;
+      document.getElementById("tktAppointmentDate").textContent = fechaCita + " (10:00 AM)";
+      document.getElementById("tktCarName").textContent = autoEnProceso.name;
+      document.getElementById("tktAmount").textContent = autoEnProceso.price;
+
+      document.getElementById("checkoutModal").style.display = "none";
+      document.getElementById("ticketModal").style.display = "flex";
+    }
+
+    function cerrarTicket() {
+      document.getElementById("ticketModal").style.display = "none";
+    }
+  </script>
+</body>
+</html>

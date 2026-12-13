@@ -1,0 +1,3480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VcE Autos Eléctricos MX | Sistema de Citas Oficial</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #00a859;
+      --primary-dark: #007a40;
+      --accent-red: #ce1126;
+      --dark-bg: #121212;
+      --card-bg: #1e1e1e;
+      --text-light: #f4f4f4;
+      --text-muted: #aaa;
+      --border-color: #333;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--dark-bg);
+      color: var(--text-light);
+      line-height: 1.6;
+      background-image: linear-gradient(rgba(18, 18, 18, 0.8), rgba(18, 18, 18, 0.9)), url('carros.png');
+      background-size: cover;
+      background-position: center;
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    header {
+      background: rgba(18, 18, 18, 0.95);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 2px solid var(--primary);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo span {
+      color: var(--text-light);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    nav a, nav button.nav-role-btn {
+      color: var(--text-light);
+      text-decoration: none;
+      margin-left: 1rem;
+      font-weight: 500;
+      transition: color 0.3s;
+      background: none;
+      border: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    nav a:hover, nav button.nav-role-btn:hover {
+      color: var(--primary);
+    }
+
+    .btn-role-badge {
+      display: none;
+      color: #090d16 !important;
+      font-weight: 800 !important;
+      padding: 0.45rem 1rem !important;
+      border-radius: 999px !important;
+    }
+
+    .btn-gm-badge {
+      background: linear-gradient(90deg, #00ff88, #00bfff) !important;
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.45);
+    }
+
+    .btn-cal-badge {
+      background: linear-gradient(90deg, #fbbf24, #f97316) !important;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
+    }
+
+    .btn-ven-badge {
+      background: linear-gradient(90deg, #38bdf8, #818cf8) !important;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Modal de Registro / Login */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+
+    .auth-card {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(10, 15, 30, 0.95)),
+                  url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=1200&auto=format&fit=crop') no-repeat center center;
+      background-size: cover;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 2.5rem;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 450px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.85), 0 0 35px rgba(0, 255, 128, 0.25);
+      border: 1px solid rgba(0, 255, 128, 0.35);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, #00ff80, #00bfff);
+    }
+
+    .auth-card h2 {
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+      font-size: 2rem;
+      text-shadow: 0 0 10px rgba(0, 168, 89, 0.4);
+    }
+
+    .auth-card p {
+      color: #cbd5e1;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 12px rgba(0, 255, 128, 0.4);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .error-msg {
+      font-size: 0.75rem;
+      color: #ff5252;
+      margin-top: 3px;
+      display: block;
+    }
+
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      margin-top: 0.8rem;
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary);
+      color: #0b0f19;
+      box-shadow: 0 0 15px rgba(0, 255, 128, 0.5);
+    }
+
+    .btn-off {
+      background: #475569 !important;
+      color: #94a3b8 !important;
+      opacity: 0.4 !important;
+      cursor: not-allowed !important;
+      box-shadow: none !important;
+      border: 1px solid #334155 !important;
+    }
+
+    .btn-cancel-on {
+      background: #334155 !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      cursor: pointer !important;
+    }
+
+    .btn-submit-on {
+      background: var(--primary) !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      cursor: pointer !important;
+      box-shadow: 0 4px 14px rgba(0, 168, 89, 0.4) !important;
+    }
+
+    /* Banner de Bienvenida */
+    .welcome-banner {
+      display: none;
+      background: linear-gradient(135deg, #0a0e17 0%, #16203a 100%);
+      color: #ffffff;
+      padding: 1.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 2px solid var(--primary);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .welcome-content {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .welcome-text {
+      font-size: 1.3rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .welcome-text span#bannerUser {
+      background: linear-gradient(90deg, #00ff80, #00bfff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-tagline {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      font-weight: 500;
+      display: block;
+      margin-top: 5px;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 4rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      gap: 2rem;
+    }
+
+    .hero-text h1 {
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .hero-text h1 span {
+      color: var(--primary);
+    }
+
+    .hero-text p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      font-size: 1.1rem;
+    }
+
+    .flag-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #006847 33%, #ffffff 33%, #ffffff 66%, #ce1126 66%);
+      color: #000;
+      font-weight: bold;
+      padding: 0.3rem 0.8rem;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+    }
+
+    .hero-img-container {
+      position: relative;
+      text-align: center;
+    }
+
+    .hero-img-container img {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 12px;
+      border: 3px solid var(--primary);
+      box-shadow: 0 0 20px rgba(0, 168, 89, 0.4);
+    }
+
+    section {
+      padding: 4rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.2rem;
+      margin-bottom: 2.5rem;
+      color: var(--primary);
+      position: relative;
+    }
+
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 4px;
+      background: var(--primary);
+      margin: 0.5rem auto 0;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .car-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .car-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 168, 89, 0.25);
+    }
+
+    .car-card img {
+      width: 100%;
+      height: 140px;
+      object-fit: contain;
+      background-color: #161616;
+      padding: 5px;
+    }
+
+    .car-info {
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .car-title {
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .car-desc {
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      margin-bottom: 0.8rem;
+      flex-grow: 1;
+    }
+
+    .car-specs {
+      font-size: 0.78rem;
+      color: var(--primary);
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+    }
+
+    .car-price {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 0.8rem;
+    }
+
+    .card-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .btn-buy {
+      background: var(--primary);
+      color: white;
+      padding: 0.5rem;
+      font-size: 0.85rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-buy:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-test {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 0.5rem;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-test:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .branches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    .branch-box {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .branch-box h3 {
+      color: var(--primary);
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+    }
+
+    .branch-box ul {
+      list-style: none;
+      color: var(--text-muted);
+    }
+
+    .branch-box li {
+      margin-bottom: 0.8rem;
+      font-size: 0.95rem;
+    }
+
+    .branch-box strong {
+      color: var(--text-light);
+    }
+
+    /* Modales Cita / Interiores / Ticket */
+    .checkout-overlay, .interiors-overlay, .ticket-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.88);
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .checkout-overlay { z-index: 2500; }
+    .interiors-overlay { z-index: 2800; }
+    .ticket-overlay { z-index: 3000; }
+
+    .checkout-card {
+      background: var(--card-bg);
+      padding: 1.5rem 2rem;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+    }
+
+    .checkout-card h2 {
+      color: var(--primary);
+      font-size: 1.3rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .interiors-card {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 850px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+    }
+
+    .interiors-card h2 {
+      color: var(--primary);
+      font-size: 1.5rem;
+      margin-bottom: 0.4rem;
+      text-align: center;
+    }
+
+    .interiors-card p.subtitle {
+      color: var(--text-muted);
+      text-align: center;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .interiors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .interior-item {
+      background: #252525;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #333;
+    }
+
+    .interior-item img {
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      background: #161616;
+      padding: 5px;
+    }
+
+    .interior-info { padding: 1rem; }
+    .interior-info h4 { color: #fff; font-size: 1.05rem; margin-bottom: 0.4rem; }
+    .interior-info p { color: var(--text-muted); font-size: 0.82rem; }
+
+    .ticket-card {
+      background: linear-gradient(rgba(18, 18, 18, 0.90), rgba(18, 18, 18, 0.92)), url('VcE Sedan Ejecutivo.png');
+      background-size: cover;
+      background-position: center;
+      color: #ffffff;
+      padding: 22px 28px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 15px 35px rgba(0, 168, 89, 0.4);
+      border-top: 6px solid var(--primary);
+    }
+
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.3);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .ticket-body p { font-size: 0.83rem; margin-bottom: 6px; color: #e2e8f0; }
+    .ticket-body table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    .ticket-body th, .ticket-body td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 0.8rem;
+    }
+    .ticket-body th { background: rgba(0, 168, 89, 0.25); color: #ffffff; }
+
+    .ticket-stamp {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      padding: 5px 14px;
+      border-radius: 15px;
+      font-weight: bold;
+      font-size: 0.75rem;
+      margin-top: 8px;
+    }
+
+    /* =========================================================================
+       CENTRO EJECUTIVO DE GERENCIA GENERAL Y PANTALLAS DEDICADAS DE ROLES
+       ========================================================================= */
+    .gm-page-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3600;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.24), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.24), transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(139, 92, 246, 0.18), transparent 50%),
+        linear-gradient(155deg, rgba(4, 8, 17, 0.94), rgba(10, 19, 36, 0.96)),
+        url('https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      overflow-y: auto;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .gm-page-overlay::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+      background-size: 42px 42px;
+      z-index: 0;
+    }
+
+    .gm-page-overlay > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .role-dedicated-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3550;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(251, 191, 36, 0.16), transparent 44%),
+        radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.18), transparent 45%),
+        linear-gradient(155deg, rgba(5, 10, 20, 0.96), rgba(11, 20, 38, 0.98));
+      overflow-y: auto;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .gm-top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(6, 11, 21, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(0, 255, 136, 0.35);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+      padding: 0.9rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .gm-top-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .gm-brand-pulse {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #00ff88;
+      box-shadow: 0 0 14px #00ff88;
+    }
+
+    .gm-brand-pulse.amber {
+      background: #fbbf24;
+      box-shadow: 0 0 14px #fbbf24;
+    }
+
+    .gm-brand-pulse.sky {
+      background: #38bdf8;
+      box-shadow: 0 0 14px #38bdf8;
+    }
+
+    .gm-top-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      background: linear-gradient(90deg, #34d399, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gm-top-title.amber {
+      background: linear-gradient(90deg, #fbbf24, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gm-top-title.sky {
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gm-tabbar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 0.35rem;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .gm-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .gm-tab-btn:hover {
+      color: #f8fafc;
+      background: rgba(30, 41, 59, 0.75);
+    }
+
+    .gm-tab-btn.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(14, 165, 233, 0.22));
+      color: #ffffff;
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.2);
+    }
+
+    .gm-tab-count {
+      background: rgba(15, 23, 42, 0.9);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 0.08rem 0.48rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .gm-exit-btn {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .gm-exit-btn:hover {
+      background: rgba(239, 68, 68, 0.32);
+      color: #fff;
+    }
+
+    .gm-main-wrap {
+      max-width: 1300px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .gm-hero-strip {
+      background:
+        linear-gradient(125deg, rgba(15, 23, 42, 0.94), rgba(11, 24, 43, 0.92)),
+        radial-gradient(circle at 90% 20%, rgba(16, 185, 129, 0.18), transparent 48%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-left: 4px solid #34d399;
+      border-radius: 18px;
+      padding: 1.35rem 1.7rem;
+      margin-bottom: 1.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+    }
+
+    .gm-hero-strip.amber-border {
+      border-left-color: #fbbf24;
+    }
+
+    .gm-hero-strip.sky-border {
+      border-left-color: #38bdf8;
+    }
+
+    .gm-hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.55rem;
+    }
+
+    .gm-hero-kicker.amber {
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.32);
+    }
+
+    .gm-hero-kicker.sky {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+
+    .gm-hero-sub {
+      margin-top: 0.45rem;
+      font-size: 0.88rem;
+      color: #94a3b8;
+    }
+
+    .gm-stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .gm-stat-box {
+      background: rgba(13, 21, 38, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 1.15rem 1.3rem;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gm-stat-box::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      opacity: 0.7;
+    }
+
+    .gm-stat-box small {
+      color: #94a3b8;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+    }
+
+    .gm-stat-box strong {
+      font-size: 1.42rem;
+      margin-top: 0.3rem;
+      display: block;
+    }
+
+    .gm-view-card {
+      display: none;
+      background: rgba(12, 20, 36, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 18px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      overflow-x: auto;
+    }
+
+    .gm-view-card.active {
+      display: block;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .gm-charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .gm-chart-panel {
+      background: rgba(8, 14, 26, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 1.15rem;
+    }
+
+    .gm-chart-panel h4 {
+      color: #f8fafc;
+      font-size: 0.98rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .gm-chart-panel p {
+      color: #94a3b8;
+      font-size: 0.78rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .gm-chart-box {
+      position: relative;
+      height: 265px;
+      width: 100%;
+    }
+
+    .gm-sec-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .gm-sec-profile {
+      background: linear-gradient(155deg, rgba(18, 29, 52, 0.92), rgba(10, 16, 30, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 16px;
+      padding: 1.1rem;
+      display: flex;
+      gap: 0.95rem;
+      align-items: center;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .gm-sec-profile:hover {
+      transform: translateY(-3px);
+      border-color: #34d399;
+    }
+
+    .gm-sec-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid #34d399;
+      flex-shrink: 0;
+      background: #1e293b;
+    }
+
+    .gm-sec-meta h4 {
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .gm-sec-meta .branch-tag {
+      font-size: 0.75rem;
+      color: #38bdf8;
+      display: block;
+      margin-bottom: 0.45rem;
+    }
+
+    .gm-sec-sales-pill {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #4ade80;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.22rem 0.58rem;
+      border-radius: 8px;
+    }
+
+    .gm-prod-list {
+      display: grid;
+      gap: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    .gm-prod-item {
+      background: rgba(9, 15, 28, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+    }
+
+    .gm-prod-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .gm-progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(30, 41, 59, 0.95);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .gm-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      transition: width 0.35s ease;
+    }
+
+    .gm-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.75rem;
+      background: rgba(8, 13, 24, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 1rem;
+      border-radius: 12px;
+      margin-bottom: 1.2rem;
+      align-items: end;
+    }
+
+    .gm-form-grid label {
+      display: block;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-bottom: 0.3rem;
+      font-weight: 600;
+    }
+
+    .gm-form-grid input, .gm-form-grid select {
+      width: 100%;
+      padding: 0.58rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #131c2e;
+      color: #fff;
+      font-size: 0.88rem;
+    }
+
+    .gm-action-btn {
+      padding: 0.55rem 0.82rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+    }
+
+    .gm-action-btn.inv { background: #0284c7; }
+    .gm-action-btn.sale { background: #059669; margin-left: 0.25rem; }
+    .gm-action-btn.prod { background: #7c3aed; margin-left: 0.25rem; }
+
+    .gm-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .gm-tbl th, .gm-tbl td {
+      padding: 0.68rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .gm-tbl th {
+      background: rgba(30, 41, 59, 0.95);
+      color: #34d399;
+    }
+
+    .gm-badge {
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.2);
+      color: #4ade80;
+    }
+
+    .gm-badge.low {
+      background: rgba(239, 68, 68, 0.24);
+      color: #fca5a5;
+    }
+
+    .gm-badge.warn {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fbbf24;
+    }
+
+    .gm-exec-footer {
+      background: rgba(6, 10, 18, 0.96);
+      border-top: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 0.9rem 2rem;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.86rem;
+    }
+
+    .gm-exec-footer strong {
+      color: #e2e8f0;
+    }
+
+    footer {
+      background: #0a0a0a;
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      margin-top: 3rem;
+    }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; }
+      .gm-charts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Modal Autenticación / Registro -->
+  <div class="modal-overlay" id="authModal">
+    <div class="auth-card">
+      <h2 id="modalTitle">Registro de Usuario</h2>
+      <p id="modalSub">Ingresa tus datos con nombre y apellido y un correo válido.</p>
+
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div class="form-group" id="nameGroup">
+          <label for="userName">Nombre Completo (Nombre y Apellido)</label>
+          <input type="text" id="userName" placeholder="Ej. Cristian Carreón" oninput="validarRegistro()" required>
+          <span class="error-msg" id="errRegName"></span>
+        </div>
+        <div class="form-group">
+          <label for="userEmail">Correo Electrónico Válido</label>
+          <input type="email" id="userEmail" placeholder="correo@ejemplo.com" oninput="validarRegistro()" required>
+          <span class="error-msg" id="errRegEmail"></span>
+        </div>
+        <div class="form-group">
+          <label for="userPass">Contraseña Segura</label>
+          <input type="password" id="userPass" placeholder="••••••••" oninput="validarRegistro()" required>
+          <span class="error-msg" id="errRegPass"></span>
+        </div>
+
+        <button type="submit" class="btn btn-off" id="submitBtn" disabled>Registrarse e Ingresar</button>
+        <button type="button" class="btn btn-secondary" onclick="toggleAuthMode()" id="toggleBtn">¿Ya tienes cuenta? Inicia Sesión</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANTALLA DEDICADA PARA calidad.jefe@autoselectricos.mx -->
+  <div class="role-dedicated-overlay" id="calidadDedicatedPage">
+    <div>
+      <div class="gm-top-nav">
+        <div class="gm-top-brand">
+          <span class="gm-brand-pulse amber"></span>
+          <div class="gm-top-title amber">VcE CONTROL DE CALIDAD</div>
+        </div>
+        <button type="button" class="gm-exit-btn" onclick="cerrarPantallaRol()">✕ Salir a la Página</button>
+      </div>
+
+      <div class="gm-main-wrap">
+        <div class="gm-hero-strip amber-border">
+          <div>
+            <div class="gm-hero-kicker amber">🛡️ Jefatura de Calidad</div>
+            <h2 style="font-size:1.38rem; color:#fff; font-weight:800;">Calidad — Inspección, Pruebas y Aprobación de Unidades</h2>
+            <p class="gm-hero-sub">Evalúa calidad por modelo y registra inspecciones.</p>
+          </div>
+        </div>
+
+        <div class="gm-stat-row">
+          <div class="gm-stat-box">
+            <small>Calidad Promedio Global</small>
+            <strong id="calRoleAvgPct" style="color:#fbbf24;">0%</strong>
+          </div>
+          <div class="gm-stat-box">
+            <small>Unidades en Retrabajo</small>
+            <strong id="calRoleRetrabajo" style="color:#fb923c;">0 autos</strong>
+          </div>
+          <div class="gm-stat-box">
+            <small>Unidades con Falla</small>
+            <strong id="calRoleFallas" style="color:#f87171;">0 autos</strong>
+          </div>
+          <div class="gm-stat-box">
+            <small>Stock Aprobado Disponible</small>
+            <strong id="calRoleStock" style="color:#4ade80;">0 autos</strong>
+          </div>
+        </div>
+
+        <div class="gm-view-card active" style="display:block;">
+          <div class="gm-charts-grid">
+            <div class="gm-chart-panel">
+              <h4>🧪 Tasa de Calidad Aprobada por Modelo (%)</h4>
+              <p>Validación de baterías, tren motriz eléctrico y acabados en planta.</p>
+              <div class="gm-chart-box">
+                <canvas id="chartCalidadRol"></canvas>
+              </div>
+            </div>
+            <div class="gm-chart-panel">
+              <h4>🔍 Bitácora Reciente de Calidad</h4>
+              <p>Últimos dictámenes registrados en planta.</p>
+              <div style="overflow-x:auto;">
+                <table class="gm-tbl">
+                  <thead>
+                    <tr>
+                      <th>Folio</th>
+                      <th>Modelo</th>
+                      <th>Área</th>
+                      <th>Unid.</th>
+                      <th>Dictamen</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rolCalInspRows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="gm-form-grid">
+            <div>
+              <label for="rolCalModeloSel">Modelo Evaluado</label>
+              <select id="rolCalModeloSel"></select>
+            </div>
+            <div>
+              <label for="rolCalDictamenSel">Dictamen</label>
+              <select id="rolCalDictamenSel">
+                <option value="Aprobado">Aprobado (+ Avance / + Stock)</option>
+                <option value="Retrabajo">Retrabajo (+ Retrabajo)</option>
+                <option value="Falla">Falla (+ Falla)</option>
+              </select>
+            </div>
+            <div>
+              <label for="rolCalAreaInp">Área / Estación</label>
+              <input type="text" id="rolCalAreaInp" placeholder="Ej. Batería / Frenos / Pintura">
+            </div>
+            <div>
+              <label for="rolCalCantInp">Unidades</label>
+              <input type="number" id="rolCalCantInp" min="1" value="1">
+            </div>
+            <div>
+              <button type="button" class="gm-action-btn" style="width:100%; background:#d97706;" onclick="registrarCalidadDesdeRol()">Guardar Inspección</button>
+            </div>
+          </div>
+
+          <table class="gm-tbl">
+            <thead>
+              <tr>
+                <th>Modelo</th>
+                <th>Calidad (%)</th>
+                <th>Fallas</th>
+                <th>Retrabajo</th>
+                <th>Inventario</th>
+                <th>Dictamen Actual</th>
+              </tr>
+            </thead>
+            <tbody id="rolCalModelosRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="gm-exec-footer">
+      <strong>VcE Autos Eléctricos MX</strong> — Control de Calidad
+    </div>
+  </div>
+
+  <!-- PANTALLA DEDICADA PARA ventas.jefe@autoselectricos.mx -->
+  <div class="role-dedicated-overlay" id="ventasDedicatedPage">
+    <div>
+      <div class="gm-top-nav">
+        <div class="gm-top-brand">
+          <span class="gm-brand-pulse sky"></span>
+          <div class="gm-top-title sky">VcE DIRECCIÓN DE VENTAS</div>
+        </div>
+        <button type="button" class="gm-exit-btn" onclick="cerrarPantallaRol()">✕ Salir a la Página</button>
+      </div>
+
+      <div class="gm-main-wrap">
+        <div class="gm-hero-strip sky-border">
+          <div>
+            <div class="gm-hero-kicker sky">💼 Jefatura de Ventas</div>
+            <h2 style="font-size:1.38rem; color:#fff; font-weight:800;">Ventas — Cierre Comercial, Ingresos y Asesores</h2>
+            <p class="gm-hero-sub">Registra ventas directas y revisa ingresos.</p>
+          </div>
+        </div>
+
+        <div class="gm-stat-row">
+          <div class="gm-stat-box">
+            <small>Unidades Vendidas</small>
+            <strong id="venRoleUnits" style="color:#4ade80;">0 autos</strong>
+          </div>
+          <div class="gm-stat-box">
+            <small>Ingresos Totales ($ MXN)</small>
+            <strong id="venRoleMoney" style="color:#38bdf8;">$0 MXN</strong>
+          </div>
+          <div class="gm-stat-box">
+            <small>Stock Disponible</small>
+            <strong id="venRoleStock" style="color:#c084fc;">0 autos</strong>
+          </div>
+        </div>
+
+        <div class="gm-view-card active" style="display:block;">
+          <div class="gm-charts-grid">
+            <div class="gm-chart-panel">
+              <h4>📈 Facturación por Modelo ($ MXN)</h4>
+              <p>Ingresos acumulados por unidad vendida en catálogo.</p>
+              <div class="gm-chart-box">
+                <canvas id="chartVentasRol"></canvas>
+              </div>
+            </div>
+            <div class="gm-chart-panel">
+              <h4>🏆 Ventas Acumuladas por Asesor/a ($ MXN)</h4>
+              <p>Comparativa de cierre comercial por asesor.</p>
+              <div class="gm-chart-box">
+                <canvas id="chartAsesoresRol"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="gm-form-grid">
+            <div>
+              <label for="rolVenModeloSel">Modelo Vendido</label>
+              <select id="rolVenModeloSel"></select>
+            </div>
+            <div>
+              <label for="rolVenAsesorSel">Asesor / Secretario</label>
+              <select id="rolVenAsesorSel"></select>
+            </div>
+            <div>
+              <label for="rolVenCantInp">Unidades Vendidas</label>
+              <input type="number" id="rolVenCantInp" min="1" value="1">
+            </div>
+            <div>
+              <button type="button" class="gm-action-btn" style="width:100%; background:#0284c7;" onclick="registrarVentaDesdeRol()">Registrar Venta</button>
+            </div>
+          </div>
+
+          <table class="gm-tbl">
+            <thead>
+              <tr>
+                <th>Modelo</th>
+                <th>Precio Unit.</th>
+                <th>Unidades Vendidas</th>
+                <th>Stock Disponible</th>
+                <th>Ingresos Generados</th>
+              </tr>
+            </thead>
+            <tbody id="rolVenModelosRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="gm-exec-footer">
+      <strong>VcE Autos Eléctricos MX</strong> — Control de Ventas
+    </div>
+  </div>
+
+  <!-- CENTRO EJECUTIVO DE GERENCIA GENERAL -->
+  <div class="gm-page-overlay" id="gmExecutivePage">
+    <div>
+      <div class="gm-top-nav">
+        <div class="gm-top-brand">
+          <span class="gm-brand-pulse"></span>
+          <div class="gm-top-title">VcE GERENCIA GENERAL</div>
+        </div>
+
+        <div class="gm-tabbar" role="tablist" aria-label="Secciones de Gerencia General">
+          <button type="button" class="gm-tab-btn active" data-gmview="stock" onclick="cambiarVistaGM('stock', this)">
+            <span>🚗 Stock y Producción</span>
+            <span class="gm-tab-count" id="tabCountStock">10</span>
+          </button>
+          <button type="button" class="gm-tab-btn" data-gmview="secretarios" onclick="cambiarVistaGM('secretarios', this)">
+            <span>👥 Secretarios y Ventas</span>
+            <span class="gm-tab-count" id="tabCountSec">10</span>
+          </button>
+          <button type="button" class="gm-tab-btn" data-gmview="movimientos" onclick="cambiarVistaGM('movimientos', this)">
+            <span>📊 Movimientos</span>
+            <span class="gm-tab-count" id="tabCountMov">3</span>
+          </button>
+          <!-- Pestañas exclusivas de gerente.general@autoselectricos.mx -->
+          <button type="button" class="gm-tab-btn gm-exclusive-gg" id="gmTabCalidad" style="display:none;" data-gmview="calidad" onclick="cambiarVistaGM('calidad', this)">
+            <span>🛡️ Calidad</span>
+            <span class="gm-tab-count" id="tabCountCal">10</span>
+          </button>
+          <button type="button" class="gm-tab-btn gm-exclusive-gg" id="gmTabVentas" style="display:none;" data-gmview="ventas" onclick="cambiarVistaGM('ventas', this)">
+            <span>💼 Ventas</span>
+            <span class="gm-tab-count" id="tabCountVen">10</span>
+          </button>
+          <button type="button" class="gm-tab-btn gm-exclusive-gg" id="gmTabFallas" style="display:none;" data-gmview="fallas" onclick="cambiarVistaGM('fallas', this)">
+            <span>⚠️ Fallas y Retrabajo</span>
+            <span class="gm-tab-count" id="tabCountFallas">0</span>
+          </button>
+        </div>
+
+        <button type="button" class="gm-exit-btn" onclick="cerrarVistaGerencia()">✕ Salir a la Página</button>
+      </div>
+
+      <div class="gm-main-wrap">
+        <!-- PESTAÑA 1: STOCK, PRODUCCIÓN Y GRÁFICAS -->
+        <div class="gm-view-card active" id="gmview-stock">
+          <div class="gm-hero-strip">
+            <div>
+              <div class="gm-hero-kicker">★ Dirección General Corporativa</div>
+              <h2 style="font-size:1.38rem; color:#fff; font-weight:800;">Panel Ejecutivo de Producción, Ventas por Secretario e Inventario</h2>
+              <p class="gm-hero-sub">VcE Autos Eléctricos MX • Planta &amp; Red Nacional (10 Sucursales / 10 Secretarios)</p>
+            </div>
+          </div>
+
+          <div class="gm-stat-row">
+            <div class="gm-stat-box">
+              <small>Unidades en Inventario</small>
+              <strong id="gmStatStock">0 autos</strong>
+            </div>
+            <div class="gm-stat-box">
+              <small>Unidades Vendidas</small>
+              <strong id="gmStatSoldUnits" style="color:#4ade80;">0 autos</strong>
+            </div>
+            <div class="gm-stat-box">
+              <small>Ventas Totales ($ MXN)</small>
+              <strong id="gmStatSoldMoney" style="color:#38bdf8;">$0 MXN</strong>
+            </div>
+            <div class="gm-stat-box">
+              <small>Avance Global de Producción</small>
+              <strong id="gmStatProdPct" style="color:#c084fc;">0%</strong>
+            </div>
+          </div>
+
+          <h3 style="color:#34d399; margin-bottom:0.3rem;">Gráficas de Producción, Ventas por Secretario e Inventario</h3>
+          <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:1.1rem;">Visualiza cómo va la producción por modelo frente a la meta mensual y el rendimiento en ventas de tus 10 secretarios.</p>
+
+          <div class="gm-charts-grid">
+            <div class="gm-chart-panel">
+              <h4>🏭 Avance de Producción por Modelo (Unidades Producidas vs. Meta)</h4>
+              <p>Seguimiento de líneas de ensamblaje VcE en plantas nacionales.</p>
+              <div class="gm-chart-box">
+                <canvas id="chartProduccion"></canvas>
+              </div>
+            </div>
+
+            <div class="gm-chart-panel">
+              <h4>💼 Ventas Totales por Secretario/a ($ MXN)</h4>
+              <p>Acumulado de ventas cerradas por cada uno de los 10 secretarios.</p>
+              <div class="gm-chart-box">
+                <canvas id="chartVentasSecretarios"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <h4 style="color:#e2e8f0; margin-bottom:0.5rem;">Detalle de Avance de Producción por Línea</h4>
+          <div class="gm-prod-list" id="gmProdBars"></div>
+
+          <div class="gm-form-grid" style="margin-top:1.3rem;">
+            <div>
+              <label for="gmAutoSelect">Modelo</label>
+              <select id="gmAutoSelect"></select>
+            </div>
+            <div>
+              <label for="gmStockModo">Tipo de Operación</label>
+              <select id="gmStockModo">
+                <option value="venta">Registrar Venta (- Inventario / + Ventas)</option>
+                <option value="produccion">Avance de Producción (+ Producidas / + Inventario)</option>
+                <option value="entrada">Reabastecer Stock (+ Inventario)</option>
+              </select>
+            </div>
+            <div>
+              <label for="gmSecVentaSelect">Secretario/a (si es venta)</label>
+              <select id="gmSecVentaSelect"></select>
+            </div>
+            <div>
+              <label for="gmStockCant">Cantidad</label>
+              <input type="number" id="gmStockCant" min="1" value="1">
+            </div>
+            <div>
+              <button type="button" class="gm-action-btn" style="width:100%;" onclick="aplicarStockGM()">Aplicar Operación</button>
+            </div>
+          </div>
+
+          <table class="gm-tbl">
+            <thead>
+              <tr>
+                <th>Modelo</th>
+                <th>Precio Unit.</th>
+                <th>Producción</th>
+                <th>Inventario</th>
+                <th>En Ventas</th>
+                <th>Total Ventas ($ MXN)</th>
+                <th>Estado</th>
+                <th>Acciones Rápidas</th>
+              </tr>
+            </thead>
+            <tbody id="gmStockRows"></tbody>
+          </table>
+        </div>
+
+        <!-- PESTAÑA 2: SECRETARIOS, FOTOS, VENTAS TOTALES Y SUELDOS -->
+        <div class="gm-view-card" id="gmview-secretarios">
+          <h3 style="color:#34d399; margin-bottom:0.3rem;">10 Secretarios/as — Sucursal Asignada, Foto, Ventas Totales y Sueldos</h3>
+          <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:1.1rem;">Cada una de las 10 sucursales está asignada a un secretario/a. Consulta su perfil, ventas totales y administra su sueldo mensual.</p>
+
+          <div class="gm-sec-cards" id="gmSecCards"></div>
+
+          <div class="gm-form-grid">
+            <div>
+              <label for="gmSecSelect">Secretario/a</label>
+              <select id="gmSecSelect"></select>
+            </div>
+            <div>
+              <label for="gmSecSueldoInp">Nuevo Sueldo Mensual ($ MXN)</label>
+              <input type="number" id="gmSecSueldoInp" min="1000" step="500" placeholder="Ej. 27000">
+            </div>
+            <div>
+              <label for="gmSecVentaExtraInp">Sumar Venta Extra ($ MXN)</label>
+              <input type="number" id="gmSecVentaExtraInp" min="0" step="10000" placeholder="Ej. 679900">
+            </div>
+            <div>
+              <button type="button" class="gm-action-btn" style="width:100%;" onclick="actualizarSueldoGM()">Guardar Cambios</button>
+            </div>
+          </div>
+
+          <table class="gm-tbl">
+            <thead>
+              <tr>
+                <th>Foto</th>
+                <th>Nombre</th>
+                <th>Sucursal Asignada</th>
+                <th>Horario</th>
+                <th>Autos Vendidos</th>
+                <th>Ventas Totales ($ MXN)</th>
+                <th>Sueldo Mensual</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="gmSecRows"></tbody>
+          </table>
+        </div>
+
+        <!-- PESTAÑA 3: MOVIMIENTOS Y TICKETS DE CITAS / PRUEBAS -->
+        <div class="gm-view-card" id="gmview-movimientos">
+          <h3 style="color:#34d399; margin-bottom:0.3rem;">Tickets de Citas y Pruebas de Manejo Agendadas</h3>
+          <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:1.1rem;">Usuario registrado, correo electrónico y toda la información del ticket entregado al agendar.</p>
+
+          <div style="overflow-x:auto; margin-bottom:1.6rem;">
+            <table class="gm-tbl">
+              <thead>
+                <tr>
+                  <th>Folio</th>
+                  <th>Usuario Registrado</th>
+                  <th>Correo</th>
+                  <th>Solicitante</th>
+                  <th>Sucursal y Dirección</th>
+                  <th>Teléfono</th>
+                  <th>Fecha y Hora</th>
+                  <th>Vehículo y Trámite</th>
+                  <th>Precio</th>
+                  <th>Emisión</th>
+                </tr>
+              </thead>
+              <tbody id="gmTicketsRows"></tbody>
+            </table>
+          </div>
+
+          <h3 style="color:#34d399; margin-bottom:0.3rem;">Historial y Registro de Movimientos</h3>
+          <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:1.1rem;">Registra y audita ventas, avances de producción, ajustes de sueldo y gastos operativos.</p>
+
+          <div class="gm-form-grid">
+            <div>
+              <label for="gmMovTipoSel">Tipo de Movimiento</label>
+              <select id="gmMovTipoSel">
+                <option value="Venta">Venta</option>
+                <option value="Producción">Producción</option>
+                <option value="Entrada Inventario">Entrada Inventario</option>
+                <option value="Ajuste de Sueldo">Ajuste de Sueldo</option>
+                <option value="Gasto Operativo">Gasto Operativo</option>
+              </select>
+            </div>
+            <div>
+              <label for="gmMovDescInp">Detalle</label>
+              <input type="text" id="gmMovDescInp" placeholder="Ej. Venta VcE EVO 2027 en Sucursal Delicias">
+            </div>
+            <div>
+              <label for="gmMovMontoInp">Monto ($ MXN)</label>
+              <input type="number" id="gmMovMontoInp" placeholder="0">
+            </div>
+            <div>
+              <button type="button" class="gm-action-btn" style="width:100%;" onclick="registrarMovGM()">Agregar Movimiento</button>
+            </div>
+          </div>
+
+          <table class="gm-tbl">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Detalle</th>
+                <th>Monto</th>
+              </tr>
+            </thead>
+            <tbody id="gmMovRows"></tbody>
+          </table>
+        </div>
+
+        <!-- PESTAÑA 4 (EXCLUSIVA GERENTE GENERAL): CALIDAD -->
+        <div class="gm-view-card gm-exclusive-gg" id="gmview-calidad">
+          <h3 style="color:#fbbf24; margin-bottom:0.3rem;">Calidad — Control de Inspecciones y Aprobación</h3>
+          <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:1.1rem;">Evalúa calidad por modelo y registra inspecciones.</p>
+
+          <div class="gm-charts-grid">
+            <div class="gm-chart-panel">
+              <h4>🧪 Tasa de Calidad Aprobada por Modelo (%)</h4>
+              <p>Validación de baterías, tren motriz eléctrico y acabados en planta.</p>
+              <div class="gm-chart-box">
+                <canvas id="chartCalidadGG"></canvas>
+              </div>
+            </div>
+            <div class="gm-chart-panel">
+              <h4>🔍 Bitácora Reciente de Calidad</h4>
+              <p>Últimos dictámenes registrados en planta.</p>
+              <div style="overflow-x:auto;">
+                <table class="gm-tbl">
+                  <thead>
+                    <tr>
+                      <th>Folio</th>
+                      <th>Modelo</th>
+                      <th>Área</th>
+                      <th>Unid.</th>
+                      <th>Dictamen</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ggCalInspRows"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="gm-form-grid">
+            <div>
+              <label for="ggCalModeloSel">Modelo Evaluado</label>
+              <select id="ggCalModeloSel"></select>
+            </div>
+            <div>
+              <label for="ggCalDictamenSel">Dictamen</label>
+              <select id="ggCalDictamenSel">
+                <option value="Aprobado">Aprobado (+ Avance / + Stock)</option>
+                <option value="Retrabajo">Retrabajo (+ Retrabajo)</option>
+                <option value="Falla">Falla (+ Falla)</option>
+              </select>
+            </div>
+            <div>
+              <label for="ggCalAreaInp">Área / Estación</label>
+              <input type="text" id="ggCalAreaInp" placeholder="Ej. Batería / Frenos / Pintura">
+            </div>
+            <div>
+              <label for="ggCalCantInp">Unidades</label>
+              <input type="number" id="ggCalCantInp" min="1" value="1">
+            </div>
+            <div>
+              <button type="button" class="gm-action-btn" style="width:100%; background:#d97706;" onclick="registrarCalidadEnGG()">Guardar Calidad</button>
+            </div>
+          </div>
+
+          <table class="gm-tbl">
+            <thead>
+              <tr>
+                <th>Modelo</th>
+                <th>Calidad (%)</th>
+                <th>Fallas</th>
+                <th>Retrabajo</th>
+                <th>Inventario</th>
+                <th>Dictamen Actual</th>
+              </tr>
+            </thead>
+            <tbody id="ggCalModelosRows"></tbody>
+          </table>
+        </div>
+
+        <!-- PESTAÑA 5 (EXCLUSIVA GERENTE GENERAL): VENTAS -->
+        <div class="gm-view-card gm-exclusive-gg" id="gmview-ventas">
+          <h3 style="color:#38bdf8; margin-bottom:0.3rem;">Ventas — Rendimiento Comercial por Modelo y Asesor</h3>
+          <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:1.1rem;">Registra ventas directas y revisa ingresos.</p>
+
+          <div class="gm-charts-grid">
+            <div class="gm-chart-panel">
+              <h4>📈 Facturación por Modelo ($ MXN)</h4>
+              <p>Ingresos acumulados por unidad vendida en catálogo.</p>
+              <div class="gm-chart-box">
+                <canvas id="chartVentasGG"></canvas>
+              </div>
+            </div>
+            <div class="gm-chart-panel">
+              <h4>🏆 Ventas Acumuladas por Asesor/a ($ MXN)</h4>
+              <p>Comparativa de cierre comercial por asesor.</p>
+              <div class="gm-chart-box">
+                <canvas id="chartAsesoresGG"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="gm-form-grid">
+            <div>
+              <label for="ggVenModeloSel">Modelo Vendido</label>
+              <select id="ggVenModeloSel"></select>
+            </div>
+            <div>
+              <label for="ggVenAsesorSel">Asesor / Secretario</label>
+              <select id="ggVenAsesorSel"></select>
+            </div>
+            <div>
+              <label for="ggVenCantInp">Unidades Vendidas</label>
+              <input type="number" id="ggVenCantInp" min="1" value="1">
+            </div>
+            <div>
+              <button type="button" class="gm-action-btn" style="width:100%; background:#0284c7;" onclick="registrarVentaEnGG()">Registrar Venta</button>
+            </div>
+          </div>
+
+          <table class="gm-tbl">
+            <thead>
+              <tr>
+                <th>Modelo</th>
+                <th>Precio Unit.</th>
+                <th>Unidades Vendidas</th>
+                <th>Stock Disponible</th>
+                <th>Ingresos Generados</th>
+              </tr>
+            </thead>
+            <tbody id="ggVenModelosRows"></tbody>
+          </table>
+        </div>
+
+        <!-- PESTAÑA 6 (EXCLUSIVA GERENTE GENERAL): FALLAS Y RETRABAJO -->
+        <div class="gm-view-card gm-exclusive-gg" id="gmview-fallas">
+          <h3 style="color:#f87171; margin-bottom:0.3rem;">Fallas y Retrabajo — Unidades por Modelo</h3>
+          <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:1.1rem;">Consulta cuántos autos están con fallas y cuántos están en retrabajo.</p>
+
+          <div class="gm-stat-row" style="margin-bottom:1.2rem;">
+            <div class="gm-stat-box">
+              <small>Total Autos con Fallas</small>
+              <strong id="ggTotalFallas" style="color:#f87171;">0 autos</strong>
+            </div>
+            <div class="gm-stat-box">
+              <small>Total Autos en Retrabajo</small>
+              <strong id="ggTotalRetrabajo" style="color:#fbbf24;">0 autos</strong>
+            </div>
+            <div class="gm-stat-box">
+              <small>Total Incidencias (Fallas + Retrabajo)</small>
+              <strong id="ggTotalIncidencias" style="color:#c084fc;">0 autos</strong>
+            </div>
+          </div>
+
+          <div class="gm-chart-panel" style="margin-bottom:1.2rem;">
+            <h4>🔧 Autos con Fallas vs. Autos en Retrabajo por Modelo</h4>
+            <p>Comparativo de unidades detenidas por falla o en proceso de retrabajo.</p>
+            <div class="gm-chart-box">
+              <canvas id="chartFallasRetrabajoGG"></canvas>
+            </div>
+          </div>
+
+          <div class="gm-form-grid">
+            <div>
+              <label for="ggFalModeloSel">Modelo</label>
+              <select id="ggFalModeloSel"></select>
+            </div>
+            <div>
+              <label for="ggFalTipoSel">Categoría</label>
+              <select id="ggFalTipoSel">
+                <option value="falla">Autos con Fallas (+ Fallas)</option>
+                <option value="retrabajo">Autos en Retrabajo (+ Retrabajo)</option>
+                <option value="resolver_retrabajo">Liberar Retrabajo (- Retrabajo / + Stock)</option>
+              </select>
+            </div>
+            <div>
+              <label for="ggFalCantInp">Cantidad de Autos</label>
+              <input type="number" id="ggFalCantInp" min="1" value="1">
+            </div>
+            <div>
+              <button type="button" class="gm-action-btn" style="width:100%; background:#dc2626;" onclick="registrarFallaRetrabajoGG()">Actualizar Registro</button>
+            </div>
+          </div>
+
+          <table class="gm-tbl">
+            <thead>
+              <tr>
+                <th>Modelo</th>
+                <th>Autos con Fallas</th>
+                <th>Autos en Retrabajo</th>
+                <th>Total en Incidencia</th>
+                <th>Estado Actual</th>
+              </tr>
+            </thead>
+            <tbody id="ggFallasRetrabajoRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="gm-exec-footer">
+      <strong>VcE Autos Eléctricos MX</strong> — Centro de Control Corporativo
+    </div>
+  </div>
+
+  <!-- MODAL DE PRUEBA DE MANEJO -->
+  <div class="interiors-overlay" id="interiorsModal">
+    <div class="interiors-card">
+      <h2 id="testDriveTitle">Prueba de Manejo e Interiores</h2>
+      <p class="subtitle" id="testDriveSub">Explora los detalles de cabina y confort para este modelo.</p>
+      <div class="interiors-grid" id="interiorsContainer"></div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn" style="background: #334155; width: auto; padding: 0.6rem 1.2rem;" onclick="cerrarInteriores()">Cerrar</button>
+        <button type="button" class="btn" style="width: auto; padding: 0.6rem 1.5rem;" onclick="continuarAgendarDesdePrueba()">Agendar Cita de Prueba</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE AGENDAR CITA -->
+  <div class="checkout-overlay" id="checkoutModal">
+    <div class="checkout-card">
+      <h2 id="chkCarTitle">Agendar Cita Oficial</h2>
+      <form id="checkoutForm" onsubmit="procesarCitaFinal(event)">
+        <div class="form-group">
+          <label>Nombre Completo del Solicitante</label>
+          <input type="text" id="chkName" placeholder="Ej. Cristian Carreón Alvarado" oninput="validarSistemaEstricto()" required>
+          <span class="error-msg" id="errName"></span>
+        </div>
+        <div class="form-group">
+          <label>Sucursal a Visitar</label>
+          <input type="text" id="chkCity" placeholder="Ej. Sucursal Delicias, Chihuahua" oninput="validarSistemaEstricto()" required>
+          <span class="error-msg" id="errCity"></span>
+        </div>
+        <div class="form-group">
+          <label>Dirección Física de Domicilio</label>
+          <input type="text" id="chkAddress" placeholder="Ej. Privada del Parque #120" oninput="validarSistemaEstricto()" required>
+          <span class="error-msg" id="errAddress"></span>
+        </div>
+        <div class="form-group">
+          <label>Teléfono de Contacto (10 Dígitos)</label>
+          <input type="tel" id="chkPhone" placeholder="6391353728" maxlength="10" oninput="validarSistemaEstricto()" required>
+          <span class="error-msg" id="errPhone"></span>
+        </div>
+        <div class="form-group">
+          <label>Fecha Deseada para la Cita</label>
+          <input type="date" id="chkDate" onchange="validarSistemaEstricto()" required style="background: #2a2a2a; color: #fff; border: 1px solid var(--border-color); padding: 0.5rem; border-radius: 6px; width: 100%;">
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 1.2rem;">
+          <button type="button" id="btnCancelar" class="btn btn-off" disabled onclick="cerrarCheckout()">Cancelar</button>
+          <button type="submit" id="btnContinuar" class="btn btn-off" disabled>Confirmar y Agendar Cita</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TICKET DE COMPROBANTE DE CITA -->
+  <div class="ticket-overlay" id="ticketModal">
+    <div class="ticket-card">
+      <div class="ticket-header">
+        <div>
+          <h3 style="color:var(--primary); margin:0; font-size:1.15rem;">VcE Autos Eléctricos MX</h3>
+          <p style="font-size:0.7rem; color:#cbd5e1; margin:0;">Comprobante de Cita</p>
+        </div>
+        <div style="text-align: right;">
+          <h5 style="margin:0; color:#f8fafc; font-size:0.8rem;" id="tktFolio">FOLIO: C-20261108-001</h5>
+          <p style="font-size:0.7rem; color:#cbd5e1; margin:0;" id="tktDate">Fecha: 8/11/2026</p>
+        </div>
+      </div>
+
+      <div class="ticket-body">
+        <p><strong>Usuario Registrado:</strong> <span id="tktRegUser" style="color: #38bdf8; font-weight:600;">No registrado</span> (<span id="tktRegEmail" style="color: #cbd5e1;">sin correo</span>)</p>
+        <p><strong>Solicitante:</strong> <span id="tktClient" style="color: #ffffff; font-weight:600;">Cliente</span></p>
+        <p><strong>Sucursal:</strong> <span id="tktCity" style="color: #ffffff;">Sucursal Delicias, Chih.</span></p>
+        <p><strong>Secretario/a Asignado/a:</strong> <span id="tktSecretary" style="color: #4ade80; font-weight: bold;">Personal Asignado</span></p>
+        <p><strong>Dirección de Sucursal:</strong> <span id="tktAddress" style="color: #ffffff;">Ubicación Oficial VcE</span></p>
+        <p><strong>Teléfono Verificado:</strong> <span id="tktPhone" style="color: #ffffff;">6391353728</span></p>
+        <p><strong>Fecha y Hora:</strong> <span id="tktAppointmentDate" style="color: #4ade80; font-weight: bold;">Por Asignar</span></p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Vehículo de Interés</th>
+              <th>Trámite</th>
+              <th>Precio Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td id="tktCarName" style="font-weight: bold; color: #fff;">Auto Eléctrico</td>
+              <td id="tktTramite">Prueba y Asesoría</td>
+              <td id="tktAmount" style="font-weight:bold; color:#4ade80;">0 MXN</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="background: rgba(0, 168, 89, 0.25); padding:8px 10px; border-radius:4px; font-size:0.75rem; color:#e2e8f0; border-left: 3px solid var(--primary);">
+          🔒 Presenta identificación oficial y este comprobante en la sucursal.
+        </div>
+
+        <div style="text-align: center;">
+          <span class="ticket-stamp">✔ CITA OFICIAL CONFIRMADA</span>
+        </div>
+      </div>
+
+      <div style="margin-top:12px; text-align:right;">
+        <button onclick="cerrarTicket()" style="padding:6px 12px; background:#334155; color:white; border:none; border-radius:4px; cursor:pointer; font-weight:bold; font-size:0.8rem;">Cerrar</button>
+        <button onclick="window.print()" style="padding:6px 12px; background:var(--primary); color:white; border:none; border-radius:4px; cursor:pointer; font-weight:bold; font-size:0.8rem; margin-left:6px;">🖨️ Imprimir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">VcE <span>Autos Eléctricos MX</span></div>
+    <nav>
+      <a href="#inicio">Inicio</a>
+      <a href="#catalogo">Catálogo VcE</a>
+      <a href="#sucursales">Sucursales</a>
+      <button type="button" class="nav-role-btn btn-role-badge btn-gm-badge" id="navGmBtn" onclick="abrirVistaGerencia()">Gerencia General</button>
+      <button type="button" class="nav-role-btn btn-role-badge btn-cal-badge" id="navCalBtn" onclick="abrirPantallaCalidad()">Panel Calidad</button>
+      <button type="button" class="nav-role-btn btn-role-badge btn-ven-badge" id="navVenBtn" onclick="abrirPantallaVentas()">Panel Ventas</button>
+    </nav>
+  </header>
+
+  <!-- Banner de Bienvenida -->
+  <div class="welcome-banner" id="welcomeBanner">
+    <div class="welcome-content">
+      <div style="text-align: center;">
+        <p class="welcome-text"><span id="bannerPrefix">HOLA, </span><span id="bannerUser"></span></p>
+        <span class="welcome-tagline" id="welcomeTagline">Gracias por ser parte del futuro de la electromovilidad con VcE.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero" id="inicio">
+    <div class="hero-text">
+      <div class="flag-badge">100% Hecho en México 🇲🇽</div>
+      <h1>Ingeniería Eléctrica Nacional de <span>Alto Rendimiento</span></h1>
+      <p>Impulsando el crecimiento de tu movilidad. Vehículos eléctricos diseñados y ensamblados en México con tecnología de vanguardia tri-motor VcE, ofreciendo máxima autonomía, sustentabilidad e innovación automotriz.</p>
+      <a href="#catalogo" class="btn" style="display:inline-block; width:auto; padding: 0.8rem 1.8rem; text-decoration: none;">Explorar Catálogo VcE</a>
+    </div>
+    <div class="hero-img-container">
+      <img src="carros.png" alt="Flota de Autos Eléctricos VcE en Exhibición">
+      <p style="font-size:0.8rem; color:var(--text-muted); margin-top:5px;">Flota Oficial VcE - Sucursal y Exhibición</p>
+    </div>
+  </section>
+
+  <!-- Catálogo -->
+  <section id="catalogo">
+    <h2 class="section-title">Catálogo Oficial VcE</h2>
+    <div class="catalog-grid" id="carCatalog"></div>
+  </section>
+
+  <!-- Sucursales -->
+  <section id="sucursales">
+    <h2 class="section-title">Nuestras Sucursales</h2>
+    <div class="branches-grid">
+      <div class="branch-box">
+        <h3>Sucursal Victoria, Tamps.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Blvd. Praxedis Balboa #1500, Col. Centro, C.P. 87000, Cd. Victoria, Tamps.</li>
+          <li>👤 <strong>Secretario Asignado:</strong> Donald Trompas</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> victoria.sucursal@autoselectricos.mx</li>
+        </ul>
+      </div>
+      <div class="branch-box">
+        <h3>Sucursal Monterrey, N.L.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Lázaro Cárdenas #2400, Col. Valle Oriente, C.P. 66269, San Pedro Garza García, N.L.</li>
+          <li>👤 <strong>Secretario Asignado:</strong> Triple H</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> monterrey.sucursal@autoselectricos.mx</li>
+        </ul>
+      </div>
+      <div class="branch-box">
+        <h3>Sucursal CDMX (Polanco)</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Presidente Masaryk #350, Col. Polanco III Sección, C.P. 11550, CDMX.</li>
+          <li>👤 <strong>Secretario Asignado:</strong> Marcelo Ebrad</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> cdmx.sucursal@autoselectricos.mx</li>
+        </ul>
+      </div>
+      <div class="branch-box">
+        <h3>Sucursal Torreón, Coah.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Blvd. Independencia #1300 Oriente, Col. Los Ángeles, C.P. 27140, Torreón, Coah.</li>
+          <li>👤 <strong>Secretario Asignado:</strong> Omar García Harfuch</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> torreon.sucursal@autoselectricos.mx</li>
+        </ul>
+      </div>
+      <div class="branch-box">
+        <h3>Sucursal San Luis Potosí</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Venustiano Carranza #1250, Col. Tequisquiapan, C.P. 78250, San Luis Potosí, S.L.P.</li>
+          <li>👤 <strong>Secretario Asignado:</strong> Roberto Velasco</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> slp.sucursal@autoselectricos.mx</li>
+        </ul>
+      </div>
+      <div class="branch-box">
+        <h3>Sucursal Guanajuato, Gto.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Calle Ponciano Aguilar #12, Col. Zona Centro, C.P. 36000, Guanajuato, Gto.</li>
+          <li>👤 <strong>Secretario Asignado:</strong> Paco Valero</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> guanajuato.sucursal@autoselectricos.mx</li>
+        </ul>
+      </div>
+      <div class="branch-box">
+        <h3>Sucursal Guadalajara, Jal.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Las Américas #1545, Col. Providencia, C.P. 44630, Guadalajara, Jal.</li>
+          <li>👤 <strong>Secretario Asignado:</strong> Michael Jackson</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> jalisco.sucursal@autoselectricos.mx</li>
+        </ul>
+      </div>
+      <div class="branch-box">
+        <h3>Sucursal Chihuahua Capital</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Universidad #2300, Col. Altavista, C.P. 31200, Chihuahua, Chih.</li>
+          <li>👤 <strong>Secretario Asignado:</strong> Javier Ballesteros</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> chihuahua.sucursal@autoselectricos.mx</li>
+        </ul>
+      </div>
+      <div class="branch-box">
+        <h3>Sucursal Delicias, Chih.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Tecnológico S/N, Col. Lote 4, C.P. 33000, Delicias, Chih.</li>
+          <li>👤 <strong>Secretario Asignado:</strong> Paco Valverde</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> delicias.sucursal@autoselectricos.mx</li>
+        </ul>
+      </div>
+      <div class="branch-box">
+        <h3>Sucursal Juárez, Chih.</h3>
+        <ul>
+          <li>📍 <strong>Dirección:</strong> Av. Paseo Triunfo de la República #4450, Col. Partido Escobedo, C.P. 32330, Cd. Juárez, Chih.</li>
+          <li>👤 <strong>Secretario Asignado:</strong> Álex Usero</li>
+          <li>📞 <strong>Teléfono Directo:</strong> <strong style="color:var(--primary);">6391353728</strong></li>
+          <li>✉️ <strong>Correo Oficial:</strong> juarez.sucursal@autoselectricos.mx</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 VcE Autos Eléctricos MX - Todos los derechos reservados.</p>
+    <p style="font-size: 0.85rem; margin-top: 5px;">Sistema de Citas VcE | Tel: 6391353728</p>
+  </footer>
+
+  <script>
+    const CORREO_GERENTE_GENERAL = "gerente.general@autoselectricos.mx";
+    const CORREO_JEFE_CALIDAD = "calidad.jefe@autoselectricos.mx";
+    const CORREO_JEFE_VENTAS = "ventas.jefe@autoselectricos.mx";
+
+    const vceCars = [
+      { id: 1, name: "VcE Vision City 2026", desc: "El primer automóvil 100% eléctrico hecho en México con barra LED 'Horizonte Azteca'.", specs: "Batería 72 kWh | 480 km Autonomía | 340 HP", price: "$679,900 MXN", unitPrice: 679900, producido: 26, metaProduccion: 30, inventario: 14, enVentas: 8, calidadPct: 99.0, fallas: 0, retrabajo: 1, dictamenCalidad: "Aprobado", img: "VcE Vision City 2026.png", interiores: [
+        { name: "Consola Central OLED 15", desc: "Pantalla táctil principal de alta definición con asistente de voz integrado.", img: "Consola Central OLED 15.png" },
+        { name: "Asientos Confort Ecológico", desc: "Tapicería en textiles sustentables de alta calidad con soporte ergonómico avanzado.", img: "Asientos Confort Ecológico.png" },
+        { name: "Volante Multifunción Háptico", desc: "Mandos táctiles integrados con retroalimentación para control de piloto autónomo.", img: "Volante Multifunción Háptico.png" }
+      ]},
+      { id: 2, name: "VcE EVO 2027 Todoterreno", desc: "Pick-up eléctrica 4x4 tri-motor con Modo Cangrejo integrado.", specs: "Batería 120 kWh | 550 km Autonomía | 820 HP", price: "$2,199,000 MXN", unitPrice: 2199000, producido: 14, metaProduccion: 18, inventario: 7, enVentas: 4, calidadPct: 97.5, fallas: 1, retrabajo: 2, dictamenCalidad: "Aprobado", img: "VcE EVO 2027 Todoterreno.png", interiores: [
+        { name: "Consola Central OLED 15", desc: "Monitoreo off-road en tiempo real con inclinómetros digitales y cámaras.", img: "Consola Central OLED 15.png" },
+        { name: "Asientos Confort Ecológico", desc: "Superficies reforzadas de alta durabilidad y fácil limpieza para uso rudo.", img: "Asientos Confort Ecológico.png" },
+        { name: "Volante Multifunción Háptico", desc: "Agarre reforzado y selectores rápidos de modos de tracción 4x4.", img: "Volante Multifunción Háptico.png" }
+      ]},
+      { id: 3, name: "VcE GT Sport Tricolor", desc: "Deportivo de alta eficiencia con aceleración instantánea y tracción inteligente.", specs: "Batería 90 kWh | 510 km Autonomía | 650 HP", price: "$1,450,000 MXN", unitPrice: 1450000, producido: 17, metaProduccion: 20, inventario: 9, enVentas: 5, calidadPct: 98.2, fallas: 0, retrabajo: 1, dictamenCalidad: "Aprobado", img: "VcE GT Sport Tricolor.png", interiores: [
+        { name: "Consola Central OLED 15", desc: "Telemetría de pista en vivo con cronómetros y gráficos de fuerzas G.", img: "Consola Central OLED 15.png" },
+        { name: "Asientos Confort Ecológico", desc: "Diseño deportivo tipo cubo con sujeción lateral optimizada para altas velocidades.", img: "Asientos Confort Ecológico.png" },
+        { name: "Volante Multifunción Háptico", desc: "Volante con levas de regeneración y selector de modos de manejo en pista.", img: "Volante Multifunción Háptico.png" }
+      ]},
+      { id: 4, name: "VcE Delicias Urban", desc: "Compacto eficiente pensado para trayectos urbanos diarios con mínimo consumo.", specs: "Batería 45 kWh | 320 km Autonomía | 180 HP", price: "$489,000 MXN", unitPrice: 489000, producido: 34, metaProduccion: 40, inventario: 18, enVentas: 11, calidadPct: 99.2, fallas: 0, retrabajo: 0, dictamenCalidad: "Aprobado", img: "VcE Delicias Urban.png", interiores: [
+        { name: "Consola Central OLED 15", desc: "Interfaz simplificada para navegación urbana eficiente y control multimedia.", img: "Consola Central OLED 15.png" },
+        { name: "Asientos Confort Ecológico", desc: "Confort maximizado para el tráfico diario con materiales suaves y transpirables.", img: "Asientos Confort Ecológico.png" },
+        { name: "Volante Multifunción Háptico", desc: "Diseño compacto de fácil maniobrabilidad con asistencia eléctrica sensible.", img: "Volante Multifunción Háptico.png" }
+      ]},
+      { id: 5, name: "VcE Carga Pro Van", desc: "Vehículo utilitario de carga comercial 100% eléctrico para logística urbana.", specs: "Batería 80 kWh | 400 km Autonomía | 260 HP", price: "$890,000 MXN", unitPrice: 890000, producido: 21, metaProduccion: 25, inventario: 11, enVentas: 6, calidadPct: 96.8, fallas: 1, retrabajo: 2, dictamenCalidad: "Aprobado", img: "VcE Carga Pro Van.png", interiores: [
+        { name: "Consola Central OLED 15", desc: "Sistema de gestión de flotas y cámaras de punto ciego perimetrales.", img: "Consola Central OLED 15.png" },
+        { name: "Asientos Confort Ecológico", desc: "Asiento de operador ergonómico diseñado para largas jornadas de reparto.", img: "Asientos Confort Ecológico.png" },
+        { name: "Volante Multifunción Háptico", desc: "Mandos directos para control crucero adaptativo y llamadas de ruta.", img: "Volante Multifunción Háptico.png" }
+      ]},
+      { id: 6, name: "VcE SUV Horizon 7", desc: "SUV familiar de 3 filas de asientos con carga rápida y asistentes autónomos.", specs: "Batería 100 kWh | 520 km Autonomía | 450 HP", price: "$1,299,000 MXN", unitPrice: 1299000, producido: 22, metaProduccion: 25, inventario: 12, enVentas: 7, calidadPct: 98.5, fallas: 0, retrabajo: 1, dictamenCalidad: "Aprobado", img: "VcE SUV Horizon 7.png", interiores: [
+        { name: "Consola Central OLED 15", desc: "Centro de control familiar con perfiles personalizados para cada pasajero.", img: "Consola Central OLED 15.png" },
+        { name: "Asientos Confort Ecológico", desc: "Tres filas de asientos reclinables con climatización independiente.", img: "Asientos Confort Ecológico.png" },
+        { name: "Volante Multifunción Háptico", desc: "Seguridad activa centralizada y control de asistentes de carril.", img: "Volante Multifunción Háptico.png" }
+      ]},
+      { id: 7, name: "VcE Roadster Primera Sangre", desc: "Superdeportivo eléctrico de edición limitada con chasis liviano artesanal.", specs: "Batería 105 kWh | 600 km Autonomía | 900 HP", price: "$2,850,000 MXN", unitPrice: 2850000, producido: 8, metaProduccion: 10, inventario: 4, enVentas: 2, calidadPct: 99.5, fallas: 0, retrabajo: 0, dictamenCalidad: "Aprobado", img: "VcE Roadster Primera Sangre.png", interiores: [
+        { name: "Consola Central OLED 15", desc: "Panel de control minimalista con modo Hyper-Boost de activación táctil.", img: "Consola Central OLED 15.png" },
+        { name: "Asientos Confort Ecológico", desc: "Asientos monocoque ultraligeros con acabados artesanales exclusivos.", img: "Asientos Confort Ecológico.png" },
+        { name: "Volante Multifunción Háptico", desc: "Comandos estilo aviación para una experiencia de conducción extrema.", img: "Volante Multifunción Háptico.png" }
+      ]},
+      { id: 8, name: "VcE Cross Country 4x4", desc: "Crossover aventurero adaptado para caminos difíciles y terrenos variados.", specs: "Batería 85 kWh | 460 km Autonomía | 380 HP", price: "$980,000 MXN", unitPrice: 980000, producido: 18, metaProduccion: 22, inventario: 10, enVentas: 5, calidadPct: 97.9, fallas: 1, retrabajo: 1, dictamenCalidad: "Aprobado", img: "VcE Cross Country 4x4.png", interiores: [
+        { name: "Consola Central OLED 15", desc: "Mapas topográficos offline y monitoreo satelital de rutas complejas.", img: "Consola Central OLED 15.png" },
+        { name: "Asientos Confort Ecológico", desc: "Tapicería lavable resistente a la humedad, lodo y polvo del exterior.", img: "Asientos Confort Ecológico.png" },
+        { name: "Volante Multifunción Háptico", desc: "Agarre texturizado antideslizante para manejo en terrenos irregulares.", img: "Volante Multifunción Háptico.png" }
+      ]},
+      { id: 9, name: "VcE Sedan Ejecutivo", desc: "Elegancia corporativa con telemetría de alto voltaje e interiores sustentables.", specs: "Batería 78 kWh | 490 km Autonomía | 310 HP", price: "$1,050,000 MXN", unitPrice: 1050000, producido: 23, metaProduccion: 26, inventario: 13, enVentas: 6, calidadPct: 98.8, fallas: 0, retrabajo: 1, dictamenCalidad: "Aprobado", img: "VcE Sedan Ejecutivo.png", interiores: [
+        { name: "Consola Central OLED 15", desc: "Interfaz ejecutiva con sincronización de agenda corporativa y conferencias.", img: "Consola Central OLED 15.png" },
+        { name: "Asientos Confort Ecológico", desc: "Ajuste eléctrico multi-posición con función de masaje y calefacción.", img: "Asientos Confort Ecológico.png" },
+        { name: "Volante Multifunción Háptico", desc: "Elegante diseño forrado en materiales sustentables con detalles cromados.", img: "Volante Multifunción Háptico.png" }
+      ]},
+      { id: 10, name: "VcE Micro City Z", desc: "Movilidad urbana ágil de costo reducido para trayectos metropolitanos.", specs: "Batería 30 kWh | 220 km Autonomía | 120 HP", price: "$349,000 MXN", unitPrice: 349000, producido: 38, metaProduccion: 42, inventario: 20, enVentas: 14, calidadPct: 98.6, fallas: 0, retrabajo: 1, dictamenCalidad: "Aprobado", img: "VcE Micro City Z.png", interiores: [
+        { name: "Consola Central OLED 15", desc: "Pantalla compacta interactiva con soporte optimizado para smartphone.", img: "Consola Central OLED 15.png" },
+        { name: "Asientos Confort Ecológico", desc: "Optimización de espacio inteligente con diseño ergonómico urbano.", img: "Asientos Confort Ecológico.png" },
+        { name: "Volante Multifunción Háptico", desc: "Dirección ligera y directa para estacionamiento en espacios reducidos.", img: "Volante Multifunción Háptico.png" }
+      ]}
+    ];
+
+    const secretariosGM = [
+      {
+        id: 1,
+        nombre: "Paco Valverde",
+        sucursal: "Sucursal Delicias, Chih.",
+        horario: "09:00 - 18:00",
+        sueldo: 24500,
+        autosVendidos: 19,
+        ventasTotales: 18450000,
+        foto: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=240&q=80"
+      },
+      {
+        id: 2,
+        nombre: "Álex Usero",
+        sucursal: "Sucursal Juárez, Chih.",
+        horario: "09:00 - 18:00",
+        sueldo: 26800,
+        autosVendidos: 21,
+        ventasTotales: 22190000,
+        foto: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=240&q=80"
+      },
+      {
+        id: 3,
+        nombre: "Javier Ballesteros",
+        sucursal: "Sucursal Chihuahua Capital",
+        horario: "09:00 - 18:00",
+        sueldo: 25200,
+        autosVendidos: 14,
+        ventasTotales: 11823200,
+        foto: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=240&q=80"
+      },
+      {
+        id: 4,
+        nombre: "Paco Valero",
+        sucursal: "Sucursal Guanajuato, Gto.",
+        horario: "09:00 - 18:00",
+        sueldo: 26000,
+        autosVendidos: 14,
+        ventasTotales: 10620000,
+        foto: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=240&q=80"
+      },
+      {
+        id: 5,
+        nombre: "Marcelo Ebrad",
+        sucursal: "Sucursal CDMX (Polanco)",
+        horario: "09:00 - 18:00",
+        sueldo: 26500,
+        autosVendidos: 12,
+        ventasTotales: 11200000,
+        archivoBase: "Marcelo Ebrad.jpg",
+        foto: "hoy/Marcelo Ebrad.jpg"
+      },
+      {
+        id: 6,
+        nombre: "Triple H",
+        sucursal: "Sucursal Monterrey, N.L.",
+        horario: "09:00 - 18:00",
+        sueldo: 25500,
+        autosVendidos: 10,
+        ventasTotales: 9450000,
+        archivoBase: "TRIPLE H.jpg",
+        foto: "hoy/TRIPLE H.jpg"
+      },
+      {
+        id: 7,
+        nombre: "Michael Jackson",
+        sucursal: "Sucursal Guadalajara, Jal.",
+        horario: "09:00 - 18:00",
+        sueldo: 25800,
+        autosVendidos: 11,
+        ventasTotales: 10150000,
+        archivoBase: "MICHAEL JACKSON.jpg",
+        foto: "hoy/MICHAEL JACKSON.jpg"
+      },
+      {
+        id: 8,
+        nombre: "Donald Trompas",
+        sucursal: "Sucursal Victoria, Tamps.",
+        horario: "09:00 - 18:00",
+        sueldo: 26000,
+        autosVendidos: 8,
+        ventasTotales: 7850000,
+        archivoBase: "Donald Trompas.jpg",
+        foto: "hoy/Donald Trompas.jpg"
+      },
+      {
+        id: 9,
+        nombre: "Omar García Harfuch",
+        sucursal: "Sucursal Torreón, Coah.",
+        horario: "09:00 - 18:00",
+        sueldo: 27000,
+        autosVendidos: 13,
+        ventasTotales: 12480000,
+        archivoBase: "Omar Garcia Harfuch.jpg",
+        foto: "hoy/Omar Garcia Harfuch.jpg"
+      },
+      {
+        id: 10,
+        nombre: "Roberto Velasco",
+        sucursal: "Sucursal San Luis Potosí",
+        horario: "09:00 - 18:00",
+        sueldo: 26400,
+        autosVendidos: 11,
+        ventasTotales: 9890000,
+        archivoBase: "Roberto Velasco.jpg",
+        foto: "hoy/Roberto Velasco.jpg"
+      }
+    ];
+
+    const movimientosGM = [
+      { id: "MOV-001", fecha: "2026-11-28", tipo: "Venta", detalle: "Venta de 1 VcE Vision City 2026 — Paco Valverde (Sucursal Delicias)", monto: 679900 },
+      { id: "MOV-002", fecha: "2026-11-27", tipo: "Producción", detalle: "Línea de ensamblaje +4 unidades VcE SUV Horizon 7", monto: 0 },
+      { id: "MOV-003", fecha: "2026-11-25", tipo: "Ajuste de Sueldo", detalle: "Revisión de tabulador mensual de los 10 secretarios/as", monto: 102500 }
+    ];
+
+    const bitacoraCalidadGG = [
+      { folio: "CAL-101", modelo: "VcE Vision City 2026", area: "Pack Batería 72 kWh", unidades: 5, dictamen: "Aprobado" },
+      { folio: "CAL-102", modelo: "VcE EVO 2027 Todoterreno", area: "Chasis & Suspensión 4x4", unidades: 2, dictamen: "Retrabajo" },
+      { folio: "CAL-103", modelo: "VcE Carga Pro Van", area: "Alta Tensión & Frenos", unidades: 3, dictamen: "Aprobado" }
+    ];
+
+    const ticketsEmitidosGM = [];
+
+    let isLoginMode = false;
+    let isGerenteGeneralExacto = false;
+    let isJefeCalidadExacto = false;
+    let isJefeVentasExacto = false;
+    let correoIngresado = "";
+    let nombreUsuarioRegistrado = "";
+    let autoEnProceso = { name: "", price: "", tramite: "Cita Oficial" };
+
+    let chartProduccionInst = null;
+    let chartVentasSecInst = null;
+    let chartCalGGInst = null;
+    let chartVenGGInst = null;
+    let chartAsesoresGGInst = null;
+    let chartFallasRetGGInst = null;
+    let chartCalRolInst = null;
+    let chartVenRolInst = null;
+    let chartAsesoresRolInst = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCatalog();
+      cargarSelectoresGM();
+      renderizarGM();
+    });
+
+    function avatarFallback(nombre) {
+      const iniciales = nombre.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase();
+      return `https://ui-avatars.com/api/?name=${encodeURIComponent(iniciales)}&background=0f172a&color=34d399&bold=true&size=200`;
+    }
+
+    function obtenerCandidatosFoto(sec) {
+      if (!sec.archivoBase) return [sec.foto];
+      const codificado = encodeURIComponent(sec.archivoBase);
+      return [
+        `hoy/${sec.archivoBase}`,
+        `./hoy/${sec.archivoBase}`,
+        `hoy/${codificado}`,
+        `./hoy/${codificado}`,
+        `../hoy/${sec.archivoBase}`,
+        `${sec.archivoBase}`,
+        `./${sec.archivoBase}`,
+        `${codificado}`
+      ];
+    }
+
+    function manejarErrorFoto(imgEl, secId) {
+      const sec = secretariosGM.find(s => s.id === secId);
+      if (!sec) return;
+      const candidatos = obtenerCandidatosFoto(sec);
+      const pasoActual = Number(imgEl.dataset.fallbackStep || "0");
+      const siguientePaso = pasoActual + 1;
+
+      if (siguientePaso < candidatos.length) {
+        imgEl.dataset.fallbackStep = String(siguientePaso);
+        imgEl.src = candidatos[siguientePaso];
+      } else if (!imgEl.dataset.avatarApplied) {
+        imgEl.dataset.avatarApplied = "1";
+        console.warn(`[VcE] No se encontró el archivo JPG para "${sec.nombre}". Rutas probadas:`, candidatos);
+        imgEl.src = avatarFallback(sec.nombre);
+      }
+    }
+
+    function renderCatalog() {
+      const container = document.getElementById("carCatalog");
+      container.innerHTML = vceCars.map(car => `
+        <div class="car-card">
+          <img src="${car.img}" alt="${car.name}">
+          <div class="car-info">
+            <h3 class="car-title">${car.name}</h3>
+            <p class="car-desc">${car.desc}</p>
+            <div class="car-specs">${car.specs}</div>
+            <div class="car-price">${car.price}</div>
+            <div class="card-buttons">
+              <button class="btn-buy" onclick="iniciarCita('${car.name}', '${car.price}', 'Cita Oficial')">📅 Agendar Cita</button>
+              <button class="btn-test" onclick="agendarPrueba(${car.id})">🚗 Prueba Manejo</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleAuthMode() {
+      isLoginMode = !isLoginMode;
+      const modalTitle = document.getElementById("modalTitle");
+      const modalSub = document.getElementById("modalSub");
+      const nameGroup = document.getElementById("nameGroup");
+      const submitBtn = document.getElementById("submitBtn");
+      const toggleBtn = document.getElementById("toggleBtn");
+
+      if (isLoginMode) {
+        modalTitle.textContent = "Iniciar Sesión";
+        modalSub.textContent = "Ingresa tus datos con nombre y apellido y un correo válido.";
+        nameGroup.style.display = "none";
+        document.getElementById("userName").removeAttribute("required");
+        submitBtn.textContent = "Entrar";
+        toggleBtn.textContent = "¿No tienes cuenta? Regístrate";
+      } else {
+        modalTitle.textContent = "Registro de Usuario";
+        modalSub.textContent = "Ingresa tus datos con nombre y apellido y un correo válido.";
+        nameGroup.style.display = "block";
+        document.getElementById("userName").setAttribute("required", "true");
+        submitBtn.textContent = "Registrarse e Ingresar";
+        toggleBtn.textContent = "¿Ya tienes cuenta? Inicia Sesión";
+      }
+      validarRegistro();
+    }
+
+    function validarRegistro() {
+      const email = document.getElementById("userEmail").value.trim();
+      const pass = document.getElementById("userPass").value.trim();
+      const submitBtn = document.getElementById("submitBtn");
+      const errRegName = document.getElementById("errRegName");
+      const errRegEmail = document.getElementById("errRegEmail");
+      const errRegPass = document.getElementById("errRegPass");
+
+      let valido = true;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        errRegEmail.textContent = "⚠️ Ingrese un correo electrónico válido.";
+        valido = false;
+      } else {
+        errRegEmail.textContent = "";
+      }
+
+      if (!isLoginMode) {
+        const name = document.getElementById("userName").value.trim();
+        const parts = name.split(/\s+/);
+        if (parts.length < 2 || parts[0].length < 2 || parts[1].length < 2) {
+          errRegName.textContent = "⚠️ Ingrese nombre y apellido.";
+          valido = false;
+        } else {
+          errRegName.textContent = "";
+        }
+      } else {
+        errRegName.textContent = "";
+      }
+
+      if (pass.length < 4) {
+        errRegPass.textContent = "⚠️ Mínimo 4 caracteres.";
+        valido = false;
+      } else {
+        errRegPass.textContent = "";
+      }
+
+      if (valido) {
+        submitBtn.className = "btn btn-submit-on";
+        submitBtn.removeAttribute("disabled");
+      } else {
+        submitBtn.className = "btn btn-off";
+        submitBtn.setAttribute("disabled", "true");
+      }
+    }
+
+    function aplicarVisibilidadPestanasExclusivas() {
+      const displayVal = isGerenteGeneralExacto ? "inline-flex" : "none";
+      document.getElementById("gmTabCalidad").style.display = displayVal;
+      document.getElementById("gmTabVentas").style.display = displayVal;
+      document.getElementById("gmTabFallas").style.display = displayVal;
+
+      if (!isGerenteGeneralExacto) {
+        const vistaActiva = document.querySelector("#gmExecutivePage .gm-view-card.active");
+        if (vistaActiva && (vistaActiva.id === "gmview-calidad" || vistaActiva.id === "gmview-ventas" || vistaActiva.id === "gmview-fallas")) {
+          const primerBtn = document.querySelector('#gmExecutivePage .gm-tab-btn[data-gmview="stock"]');
+          cambiarVistaGM("stock", primerBtn);
+        }
+      }
+    }
+
+    function handleAuth(event) {
+      event.preventDefault();
+      const email = document.getElementById("userEmail").value.trim().toLowerCase();
+      correoIngresado = email;
+      const rawName = isLoginMode ? email.split('@')[0] : document.getElementById("userName").value.trim();
+      nombreUsuarioRegistrado = rawName;
+
+      isGerenteGeneralExacto = (email === CORREO_GERENTE_GENERAL);
+      isJefeCalidadExacto = (email === CORREO_JEFE_CALIDAD);
+      isJefeVentasExacto = (email === CORREO_JEFE_VENTAS);
+
+      document.getElementById("authModal").style.display = "none";
+      const banner = document.getElementById("welcomeBanner");
+      const tagline = document.getElementById("welcomeTagline");
+
+      if (isGerenteGeneralExacto) {
+        document.getElementById("bannerUser").textContent = "GERENTE GENERAL";
+        tagline.style.display = "none";
+      } else if (isJefeCalidadExacto) {
+        document.getElementById("bannerUser").textContent = "JEFE DE CALIDAD";
+        tagline.style.display = "none";
+      } else if (isJefeVentasExacto) {
+        document.getElementById("bannerUser").textContent = "JEFE DE VENTAS";
+        tagline.style.display = "none";
+      } else {
+        document.getElementById("bannerUser").textContent = rawName.toUpperCase();
+        tagline.style.display = "block";
+      }
+
+      banner.style.display = "block";
+
+      document.getElementById("chkName").value = isGerenteGeneralExacto ? "Gerente General" : (isJefeCalidadExacto ? "Jefe de Calidad" : (isJefeVentasExacto ? "Jefe de Ventas" : rawName));
+      document.getElementById("chkPhone").value = "6391353728";
+      validarSistemaEstricto();
+
+      aplicarVisibilidadPestanasExclusivas();
+
+      document.getElementById("navGmBtn").style.display = isGerenteGeneralExacto ? "inline-block" : "none";
+      document.getElementById("navCalBtn").style.display = isJefeCalidadExacto ? "inline-block" : "none";
+      document.getElementById("navVenBtn").style.display = isJefeVentasExacto ? "inline-block" : "none";
+
+      if (isGerenteGeneralExacto) {
+        abrirVistaGerencia();
+      } else if (isJefeCalidadExacto) {
+        abrirPantallaCalidad();
+      } else if (isJefeVentasExacto) {
+        abrirPantallaVentas();
+      }
+    }
+
+    function abrirPantallaCalidad() {
+      if (!isJefeCalidadExacto) return;
+      document.getElementById("ventasDedicatedPage").style.display = "none";
+      document.getElementById("gmExecutivePage").style.display = "none";
+      renderizarGM();
+      document.getElementById("calidadDedicatedPage").style.display = "flex";
+      setTimeout(actualizarGraficasGM, 60);
+    }
+
+    function abrirPantallaVentas() {
+      if (!isJefeVentasExacto) return;
+      document.getElementById("calidadDedicatedPage").style.display = "none";
+      document.getElementById("gmExecutivePage").style.display = "none";
+      renderizarGM();
+      document.getElementById("ventasDedicatedPage").style.display = "flex";
+      setTimeout(actualizarGraficasGM, 60);
+    }
+
+    function cerrarPantallaRol() {
+      document.getElementById("calidadDedicatedPage").style.display = "none";
+      document.getElementById("ventasDedicatedPage").style.display = "none";
+    }
+
+    function abrirVistaGerencia() {
+      if (!isGerenteGeneralExacto) return;
+      aplicarVisibilidadPestanasExclusivas();
+      renderizarGM();
+      document.getElementById("gmExecutivePage").style.display = "flex";
+      setTimeout(actualizarGraficasGM, 60);
+    }
+
+    function cerrarVistaGerencia() {
+      document.getElementById("gmExecutivePage").style.display = "none";
+    }
+
+    function cambiarVistaGM(vistaId, btn) {
+      if (!isGerenteGeneralExacto && (vistaId === "calidad" || vistaId === "ventas" || vistaId === "fallas")) {
+        return;
+      }
+      document.querySelectorAll("#gmExecutivePage .gm-tab-btn[data-gmview]").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#gmExecutivePage .gm-view-card").forEach(v => v.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("gmview-" + vistaId).classList.add("active");
+      setTimeout(actualizarGraficasGM, 50);
+    }
+
+    function cargarSelectoresGM() {
+      const carOpts = vceCars
+        .map(c => `<option value="${c.id}">${c.name} (Stock: ${c.inventario})</option>`)
+        .join("");
+
+      const secOptions = secretariosGM
+        .map(s => `<option value="${s.id}">${s.nombre} — ${s.sucursal}</option>`)
+        .join("");
+
+      document.getElementById("gmAutoSelect").innerHTML = carOpts;
+      document.getElementById("gmSecSelect").innerHTML = secOptions;
+      document.getElementById("gmSecVentaSelect").innerHTML = secOptions;
+      document.getElementById("ggCalModeloSel").innerHTML = carOpts;
+      document.getElementById("ggVenModeloSel").innerHTML = carOpts;
+      document.getElementById("ggVenAsesorSel").innerHTML = secOptions;
+      document.getElementById("ggFalModeloSel").innerHTML = carOpts;
+      document.getElementById("rolCalModeloSel").innerHTML = carOpts;
+      document.getElementById("rolVenModeloSel").innerHTML = carOpts;
+      document.getElementById("rolVenAsesorSel").innerHTML = secOptions;
+    }
+
+    function agregarMovGM(tipo, detalle, monto) {
+      const nuevoId = "MOV-" + String(movimientosGM.length + 1).padStart(3, "0");
+      movimientosGM.unshift({
+        id: nuevoId,
+        fecha: new Date().toISOString().split("T")[0],
+        tipo,
+        detalle,
+        monto: Number(monto) || 0
+      });
+    }
+
+    function aplicarStockGM() {
+      const carId = Number(document.getElementById("gmAutoSelect").value);
+      const modo = document.getElementById("gmStockModo").value;
+      const secId = Number(document.getElementById("gmSecVentaSelect").value);
+      const cant = Number(document.getElementById("gmStockCant").value);
+      if (!cant || cant < 1) return alert("Ingresa una cantidad válida.");
+
+      const car = vceCars.find(c => c.id === carId);
+      const sec = secretariosGM.find(s => s.id === secId) || secretariosGM[0];
+      if (!car) return;
+
+      if (modo === "venta") {
+        if (car.inventario < cant) return alert(`Solo quedan ${car.inventario} unidades en inventario.`);
+        car.inventario -= cant;
+        car.enVentas += cant;
+        const montoVenta = car.unitPrice * cant;
+        sec.autosVendidos += cant;
+        sec.ventasTotales += montoVenta;
+        agregarMovGM("Venta", `Venta de ${cant} ${car.name} por ${sec.nombre}`, montoVenta);
+      } else if (modo === "produccion") {
+        car.producido += cant;
+        car.inventario += cant;
+        agregarMovGM("Producción", `Producción completada de +${cant} ${car.name} (${car.producido}/${car.metaProduccion})`, 0);
+      } else {
+        car.inventario += cant;
+        agregarMovGM("Entrada Inventario", `Reabastecimiento de +${cant} ${car.name}`, 0);
+      }
+
+      cargarSelectoresGM();
+      renderizarGM();
+    }
+
+    function accionRapidaGM(carId, modo) {
+      const car = vceCars.find(c => c.id === carId);
+      if (!car) return;
+
+      if (modo === "venta") {
+        if (car.inventario <= 0) return alert(`Sin inventario disponible de ${car.name}.`);
+        car.inventario -= 1;
+        car.enVentas += 1;
+        secretariosGM[0].autosVendidos += 1;
+        secretariosGM[0].ventasTotales += car.unitPrice;
+        agregarMovGM("Venta", `Venta de 1 ${car.name} (${secretariosGM[0].nombre})`, car.unitPrice);
+      } else if (modo === "produccion") {
+        car.producido += 1;
+        car.inventario += 1;
+        agregarMovGM("Producción", `+1 unidad ensamblada de ${car.name}`, 0);
+      } else {
+        car.inventario += 1;
+        agregarMovGM("Entrada Inventario", `Entrada de +1 ${car.name}`, 0);
+      }
+
+      cargarSelectoresGM();
+      renderizarGM();
+    }
+
+    function registrarMovGM() {
+      const tipo = document.getElementById("gmMovTipoSel").value;
+      const detalle = document.getElementById("gmMovDescInp").value.trim();
+      const monto = Number(document.getElementById("gmMovMontoInp").value) || 0;
+      if (!detalle) return alert("Escribe un detalle para el movimiento.");
+
+      agregarMovGM(tipo, detalle, monto);
+      document.getElementById("gmMovDescInp").value = "";
+      document.getElementById("gmMovMontoInp").value = "";
+      renderizarGM();
+    }
+
+    function prepararSueldoGM(idSec) {
+      const sec = secretariosGM.find(s => s.id === idSec);
+      if (!sec) return;
+      document.getElementById("gmSecSelect").value = sec.id;
+      document.getElementById("gmSecSueldoInp").value = sec.sueldo;
+      document.getElementById("gmSecVentaExtraInp").value = "";
+      document.getElementById("gmSecSueldoInp").focus();
+    }
+
+    function actualizarSueldoGM() {
+      const idSec = Number(document.getElementById("gmSecSelect").value);
+      const nuevoSueldo = Number(document.getElementById("gmSecSueldoInp").value);
+      const ventaExtra = Number(document.getElementById("gmSecVentaExtraInp").value) || 0;
+
+      const sec = secretariosGM.find(s => s.id === idSec);
+      if (!sec) return;
+
+      if (nuevoSueldo && nuevoSueldo >= 1000 && nuevoSueldo !== sec.sueldo) {
+        const anterior = sec.sueldo;
+        sec.sueldo = nuevoSueldo;
+        agregarMovGM("Ajuste de Sueldo", `Sueldo de ${sec.nombre}: $${anterior.toLocaleString("es-MX")} -> $${nuevoSueldo.toLocaleString("es-MX")}`, nuevoSueldo);
+      }
+
+      if (ventaExtra > 0) {
+        sec.ventasTotales += ventaExtra;
+        agregarMovGM("Venta", `Venta registrada a nombre de ${sec.nombre}`, ventaExtra);
+      }
+
+      document.getElementById("gmSecSueldoInp").value = "";
+      document.getElementById("gmSecVentaExtraInp").value = "";
+      renderizarGM();
+    }
+
+    function ejecutarInspeccionCalidad(carId, dictamen, area, cant) {
+      const car = vceCars.find(c => c.id === carId);
+      if (!car) return;
+
+      if (dictamen === "Aprobado") {
+        car.producido += cant;
+        car.inventario += cant;
+        car.calidadPct = Math.min(100, Number((car.calidadPct + 0.2).toFixed(1)));
+        car.dictamenCalidad = "Aprobado";
+      } else if (dictamen === "Retrabajo") {
+        car.retrabajo += cant;
+        car.calidadPct = Math.max(75, Number((car.calidadPct - cant * 0.5).toFixed(1)));
+        car.dictamenCalidad = "Retrabajo";
+      } else {
+        car.fallas += cant;
+        car.calidadPct = Math.max(75, Number((car.calidadPct - cant * 0.8).toFixed(1)));
+        car.dictamenCalidad = "Falla";
+      }
+
+      bitacoraCalidadGG.unshift({
+        folio: "CAL-" + String(100 + bitacoraCalidadGG.length + 1),
+        modelo: car.name,
+        area,
+        unidades: cant,
+        dictamen
+      });
+
+      agregarMovGM("Calidad", `${dictamen}: ${cant} ${car.name} (${area})`, 0);
+      cargarSelectoresGM();
+      renderizarGM();
+    }
+
+    function registrarCalidadDesdeRol() {
+      if (!isJefeCalidadExacto && !isGerenteGeneralExacto) return;
+      const carId = Number(document.getElementById("rolCalModeloSel").value);
+      const dictamen = document.getElementById("rolCalDictamenSel").value;
+      const area = document.getElementById("rolCalAreaInp").value.trim() || "Inspección de Planta";
+      const cant = Number(document.getElementById("rolCalCantInp").value) || 1;
+      ejecutarInspeccionCalidad(carId, dictamen, area, cant);
+      document.getElementById("rolCalAreaInp").value = "";
+    }
+
+    function registrarCalidadEnGG() {
+      if (!isGerenteGeneralExacto) return;
+      const carId = Number(document.getElementById("ggCalModeloSel").value);
+      const dictamen = document.getElementById("ggCalDictamenSel").value;
+      const area = document.getElementById("ggCalAreaInp").value.trim() || "Inspección de Planta";
+      const cant = Number(document.getElementById("ggCalCantInp").value) || 1;
+      ejecutarInspeccionCalidad(carId, dictamen, area, cant);
+      document.getElementById("ggCalAreaInp").value = "";
+    }
+
+    function ejecutarVentaDirecta(carId, secId, cant) {
+      const car = vceCars.find(c => c.id === carId);
+      const sec = secretariosGM.find(s => s.id === secId) || secretariosGM[0];
+      if (!car) return;
+      if (car.inventario < cant) return alert(`Solo quedan ${car.inventario} unidades disponibles de ${car.name}.`);
+
+      car.inventario -= cant;
+      car.enVentas += cant;
+      const monto = car.unitPrice * cant;
+      sec.autosVendidos += cant;
+      sec.ventasTotales += monto;
+      agregarMovGM("Venta", `Venta de ${cant} ${car.name} por ${sec.nombre}`, monto);
+
+      cargarSelectoresGM();
+      renderizarGM();
+    }
+
+    function registrarVentaDesdeRol() {
+      if (!isJefeVentasExacto && !isGerenteGeneralExacto) return;
+      const carId = Number(document.getElementById("rolVenModeloSel").value);
+      const secId = Number(document.getElementById("rolVenAsesorSel").value);
+      const cant = Number(document.getElementById("rolVenCantInp").value) || 1;
+      ejecutarVentaDirecta(carId, secId, cant);
+    }
+
+    function registrarVentaEnGG() {
+      if (!isGerenteGeneralExacto) return;
+      const carId = Number(document.getElementById("ggVenModeloSel").value);
+      const secId = Number(document.getElementById("ggVenAsesorSel").value);
+      const cant = Number(document.getElementById("ggVenCantInp").value) || 1;
+      ejecutarVentaDirecta(carId, secId, cant);
+    }
+
+    function registrarFallaRetrabajoGG() {
+      if (!isGerenteGeneralExacto) return;
+      const carId = Number(document.getElementById("ggFalModeloSel").value);
+      const tipo = document.getElementById("ggFalTipoSel").value;
+      const cant = Number(document.getElementById("ggFalCantInp").value) || 1;
+      const car = vceCars.find(c => c.id === carId);
+      if (!car) return;
+
+      if (tipo === "falla") {
+        car.fallas += cant;
+        car.dictamenCalidad = "Falla";
+        agregarMovGM("Falla", `+${cant} auto(s) con falla en ${car.name}`, 0);
+      } else if (tipo === "retrabajo") {
+        car.retrabajo += cant;
+        car.dictamenCalidad = "Retrabajo";
+        agregarMovGM("Retrabajo", `+${cant} auto(s) en retrabajo en ${car.name}`, 0);
+      } else {
+        const liberados = Math.min(car.retrabajo, cant);
+        if (liberados <= 0) return alert(`No hay autos en retrabajo de ${car.name} para liberar.`);
+        car.retrabajo -= liberados;
+        car.inventario += liberados;
+        car.dictamenCalidad = "Aprobado";
+        agregarMovGM("Retrabajo Liberado", `${liberados} auto(s) de ${car.name} liberados a inventario`, 0);
+      }
+
+      cargarSelectoresGM();
+      renderizarGM();
+    }
+
+    function actualizarGraficasGM() {
+      if (typeof Chart === "undefined") return;
+
+      const ctxProd = document.getElementById("chartProduccion");
+      const ctxSec = document.getElementById("chartVentasSecretarios");
+      const labelsAutos = vceCars.map(c => c.name.replace("VcE ", ""));
+
+      if (ctxProd) {
+        if (chartProduccionInst) chartProduccionInst.destroy();
+        chartProduccionInst = new Chart(ctxProd, {
+          type: "bar",
+          data: {
+            labels: labelsAutos,
+            datasets: [
+              {
+                label: "Producido",
+                data: vceCars.map(c => c.producido),
+                backgroundColor: "rgba(16, 185, 129, 0.82)",
+                borderColor: "#34d399",
+                borderWidth: 1,
+                borderRadius: 6
+              },
+              {
+                label: "Meta Mensual",
+                data: vceCars.map(c => c.metaProduccion),
+                backgroundColor: "rgba(56, 189, 248, 0.35)",
+                borderColor: "#38bdf8",
+                borderWidth: 1,
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: "#e2e8f0", font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.08)" } },
+              y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } }
+            }
+          }
+        });
+      }
+
+      if (ctxSec) {
+        if (chartVentasSecInst) chartVentasSecInst.destroy();
+        const palette = [
+          "rgba(16, 185, 129, 0.82)",
+          "rgba(56, 189, 248, 0.82)",
+          "rgba(167, 139, 250, 0.82)",
+          "rgba(251, 191, 36, 0.82)",
+          "rgba(244, 114, 182, 0.82)",
+          "rgba(45, 212, 191, 0.82)",
+          "rgba(251, 146, 60, 0.82)",
+          "rgba(96, 165, 250, 0.82)",
+          "rgba(74, 222, 128, 0.82)",
+          "rgba(248, 113, 113, 0.82)"
+        ];
+        chartVentasSecInst = new Chart(ctxSec, {
+          type: "bar",
+          data: {
+            labels: secretariosGM.map(s => s.nombre),
+            datasets: [{
+              label: "Ventas Totales ($ MXN)",
+              data: secretariosGM.map(s => s.ventasTotales),
+              backgroundColor: secretariosGM.map((_, idx) => palette[idx % palette.length]),
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: "#e2e8f0", font: { size: 11 } } },
+              tooltip: { callbacks: { label: ctx => `$${Number(ctx.raw).toLocaleString("es-MX")} MXN` } }
+            },
+            scales: {
+              x: { ticks: { color: "#e2e8f0", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.08)" } },
+              y: {
+                ticks: { color: "#94a3b8", callback: v => "$" + (v / 1000000).toFixed(1) + "M" },
+                grid: { color: "rgba(148,163,184,0.12)" }
+              }
+            }
+          }
+        });
+      }
+
+      if (isJefeCalidadExacto || isGerenteGeneralExacto) {
+        const ctxCalRol = document.getElementById("chartCalidadRol");
+        if (ctxCalRol) {
+          if (chartCalRolInst) chartCalRolInst.destroy();
+          chartCalRolInst = new Chart(ctxCalRol, {
+            type: "bar",
+            data: {
+              labels: labelsAutos,
+              datasets: [{
+                label: "Calidad Aprobada (%)",
+                data: vceCars.map(c => c.calidadPct),
+                backgroundColor: "rgba(251, 191, 36, 0.82)",
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: "#e2e8f0", font: { size: 11 } } } },
+              scales: {
+                x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.08)" } },
+                y: { min: 75, max: 100, ticks: { color: "#94a3b8", callback: v => v + "%" }, grid: { color: "rgba(148,163,184,0.12)" } }
+              }
+            }
+          });
+        }
+      }
+
+      if (isJefeVentasExacto || isGerenteGeneralExacto) {
+        const ctxVenRol = document.getElementById("chartVentasRol");
+        if (ctxVenRol) {
+          if (chartVenRolInst) chartVenRolInst.destroy();
+          chartVenRolInst = new Chart(ctxVenRol, {
+            type: "bar",
+            data: {
+              labels: labelsAutos,
+              datasets: [{
+                label: "Ingresos por Modelo ($ MXN)",
+                data: vceCars.map(c => c.enVentas * c.unitPrice),
+                backgroundColor: "rgba(56, 189, 248, 0.82)",
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { labels: { color: "#e2e8f0", font: { size: 11 } } },
+                tooltip: { callbacks: { label: ctx => `$${Number(ctx.raw).toLocaleString("es-MX")} MXN` } }
+              },
+              scales: {
+                x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.08)" } },
+                y: { ticks: { color: "#94a3b8", callback: v => "$" + (v / 1000000).toFixed(1) + "M" }, grid: { color: "rgba(148,163,184,0.12)" } }
+              }
+            }
+          });
+        }
+
+        const ctxAsesoresRol = document.getElementById("chartAsesoresRol");
+        if (ctxAsesoresRol) {
+          if (chartAsesoresRolInst) chartAsesoresRolInst.destroy();
+          chartAsesoresRolInst = new Chart(ctxAsesoresRol, {
+            type: "bar",
+            data: {
+              labels: secretariosGM.map(s => s.nombre),
+              datasets: [{
+                label: "Ventas por Asesor ($ MXN)",
+                data: secretariosGM.map(s => s.ventasTotales),
+                backgroundColor: "rgba(129, 140, 248, 0.82)",
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { labels: { color: "#e2e8f0", font: { size: 11 } } },
+                tooltip: { callbacks: { label: ctx => `$${Number(ctx.raw).toLocaleString("es-MX")} MXN` } }
+              },
+              scales: {
+                x: { ticks: { color: "#e2e8f0", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.08)" } },
+                y: { ticks: { color: "#94a3b8", callback: v => "$" + (v / 1000000).toFixed(1) + "M" }, grid: { color: "rgba(148,163,184,0.12)" } }
+              }
+            }
+          });
+        }
+      }
+
+      if (isGerenteGeneralExacto) {
+        const ctxCalGG = document.getElementById("chartCalidadGG");
+        if (ctxCalGG) {
+          if (chartCalGGInst) chartCalGGInst.destroy();
+          chartCalGGInst = new Chart(ctxCalGG, {
+            type: "bar",
+            data: {
+              labels: labelsAutos,
+              datasets: [{
+                label: "Calidad Aprobada (%)",
+                data: vceCars.map(c => c.calidadPct),
+                backgroundColor: "rgba(251, 191, 36, 0.82)",
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: "#e2e8f0", font: { size: 11 } } } },
+              scales: {
+                x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.08)" } },
+                y: { min: 75, max: 100, ticks: { color: "#94a3b8", callback: v => v + "%" }, grid: { color: "rgba(148,163,184,0.12)" } }
+              }
+            }
+          });
+        }
+
+        const ctxVenGG = document.getElementById("chartVentasGG");
+        if (ctxVenGG) {
+          if (chartVenGGInst) chartVenGGInst.destroy();
+          chartVenGGInst = new Chart(ctxVenGG, {
+            type: "bar",
+            data: {
+              labels: labelsAutos,
+              datasets: [{
+                label: "Ingresos por Modelo ($ MXN)",
+                data: vceCars.map(c => c.enVentas * c.unitPrice),
+                backgroundColor: "rgba(56, 189, 248, 0.82)",
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { labels: { color: "#e2e8f0", font: { size: 11 } } },
+                tooltip: { callbacks: { label: ctx => `$${Number(ctx.raw).toLocaleString("es-MX")} MXN` } }
+              },
+              scales: {
+                x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.08)" } },
+                y: { ticks: { color: "#94a3b8", callback: v => "$" + (v / 1000000).toFixed(1) + "M" }, grid: { color: "rgba(148,163,184,0.12)" } }
+              }
+            }
+          });
+        }
+
+        const ctxAsesoresGG = document.getElementById("chartAsesoresGG");
+        if (ctxAsesoresGG) {
+          if (chartAsesoresGGInst) chartAsesoresGGInst.destroy();
+          chartAsesoresGGInst = new Chart(ctxAsesoresGG, {
+            type: "bar",
+            data: {
+              labels: secretariosGM.map(s => s.nombre),
+              datasets: [{
+                label: "Ventas por Asesor ($ MXN)",
+                data: secretariosGM.map(s => s.ventasTotales),
+                backgroundColor: "rgba(129, 140, 248, 0.82)",
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { labels: { color: "#e2e8f0", font: { size: 11 } } },
+                tooltip: { callbacks: { label: ctx => `$${Number(ctx.raw).toLocaleString("es-MX")} MXN` } }
+              },
+              scales: {
+                x: { ticks: { color: "#e2e8f0", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.08)" } },
+                y: { ticks: { color: "#94a3b8", callback: v => "$" + (v / 1000000).toFixed(1) + "M" }, grid: { color: "rgba(148,163,184,0.12)" } }
+              }
+            }
+          });
+        }
+
+        const ctxFalRetGG = document.getElementById("chartFallasRetrabajoGG");
+        if (ctxFalRetGG) {
+          if (chartFallasRetGGInst) chartFallasRetGGInst.destroy();
+          chartFallasRetGGInst = new Chart(ctxFalRetGG, {
+            type: "bar",
+            data: {
+              labels: labelsAutos,
+              datasets: [
+                {
+                  label: "Autos con Fallas",
+                  data: vceCars.map(c => c.fallas),
+                  backgroundColor: "rgba(248, 113, 113, 0.82)",
+                  borderRadius: 6
+                },
+                {
+                  label: "Autos en Retrabajo",
+                  data: vceCars.map(c => c.retrabajo),
+                  backgroundColor: "rgba(251, 191, 36, 0.82)",
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: "#e2e8f0", font: { size: 11 } } } },
+              scales: {
+                x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.08)" } },
+                y: { ticks: { color: "#94a3b8", stepSize: 1 }, grid: { color: "rgba(148,163,184,0.12)" } }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    function renderizarGM() {
+      const totalStock = vceCars.reduce((s, c) => s + c.inventario, 0);
+      const totalSoldUnits = vceCars.reduce((s, c) => s + c.enVentas, 0);
+      const totalSoldMoney = secretariosGM.reduce((s, p) => s + p.ventasTotales, 0);
+      const totalProd = vceCars.reduce((s, c) => s + c.producido, 0);
+      const totalMeta = vceCars.reduce((s, c) => s + c.metaProduccion, 0);
+      const pctProd = totalMeta > 0 ? Math.min(100, Math.round((totalProd / totalMeta) * 100)) : 0;
+
+      const totalFallas = vceCars.reduce((s, c) => s + c.fallas, 0);
+      const totalRetrabajo = vceCars.reduce((s, c) => s + c.retrabajo, 0);
+      const totalIncidencias = totalFallas + totalRetrabajo;
+      const avgCalidad = (vceCars.reduce((s, c) => s + c.calidadPct, 0) / vceCars.length).toFixed(1);
+
+      document.getElementById("gmStatStock").textContent = `${totalStock} autos`;
+      document.getElementById("gmStatSoldUnits").textContent = `${totalSoldUnits} autos`;
+      document.getElementById("gmStatSoldMoney").textContent = `$${totalSoldMoney.toLocaleString("es-MX")} MXN`;
+      document.getElementById("gmStatProdPct").textContent = `${pctProd}% (${totalProd}/${totalMeta})`;
+
+      document.getElementById("tabCountStock").textContent = vceCars.length;
+      document.getElementById("tabCountSec").textContent = secretariosGM.length;
+      document.getElementById("tabCountMov").textContent = movimientosGM.length;
+      document.getElementById("tabCountCal").textContent = vceCars.length;
+      document.getElementById("tabCountVen").textContent = vceCars.length;
+      document.getElementById("tabCountFallas").textContent = totalIncidencias;
+
+      document.getElementById("gmProdBars").innerHTML = vceCars.map(c => {
+        const pct = Math.min(100, Math.round((c.producido / c.metaProduccion) * 100));
+        return `
+          <div class="gm-prod-item">
+            <div class="gm-prod-top">
+              <strong>${c.name}</strong>
+              <span style="color:#38bdf8; font-weight:700;">${c.producido} / ${c.metaProduccion} unidades (${pct}%)</span>
+            </div>
+            <div class="gm-progress-track">
+              <div class="gm-progress-fill" style="width:${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("gmStockRows").innerHTML = vceCars.map(c => `
+        <tr>
+          <td><strong>${c.name}</strong></td>
+          <td>${c.price}</td>
+          <td style="color:#c084fc; font-weight:700;">${c.producido}/${c.metaProduccion}</td>
+          <td><strong>${c.inventario}</strong> autos</td>
+          <td style="color:#4ade80; font-weight:700;">${c.enVentas} vendidos</td>
+          <td style="color:#38bdf8; font-weight:700;">$${(c.enVentas * c.unitPrice).toLocaleString("es-MX")} MXN</td>
+          <td><span class="gm-badge ${c.inventario <= 5 ? "low" : ""}">${c.inventario <= 5 ? "Stock Bajo" : "Activo"}</span></td>
+          <td>
+            <button type="button" class="gm-action-btn prod" onclick="accionRapidaGM(${c.id}, 'produccion')">+1 Prod.</button>
+            <button type="button" class="gm-action-btn inv" onclick="accionRapidaGM(${c.id}, 'entrada')">+1 Inv.</button>
+            <button type="button" class="gm-action-btn sale" onclick="accionRapidaGM(${c.id}, 'venta')">+1 Venta</button>
+          </td>
+        </tr>
+      `).join("");
+
+      document.getElementById("gmSecCards").innerHTML = secretariosGM.map(s => `
+        <div class="gm-sec-profile">
+          <img class="gm-sec-avatar" src="${s.foto}" alt="${s.nombre}" data-fallback-step="0" onerror="manejarErrorFoto(this, ${s.id})">
+          <div class="gm-sec-meta">
+            <h4>${s.nombre}</h4>
+            <span class="branch-tag">📍 ${s.sucursal}</span>
+            <span class="gm-sec-sales-pill">Ventas: $${s.ventasTotales.toLocaleString("es-MX")} MXN</span>
+            <div style="font-size:0.75rem; color:#94a3b8; margin-top:0.35rem;">${s.autosVendidos} autos • Sueldo $${s.sueldo.toLocaleString("es-MX")}</div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("gmSecRows").innerHTML = secretariosGM.map(s => `
+        <tr>
+          <td><img src="${s.foto}" alt="${s.nombre}" data-fallback-step="0" onerror="manejarErrorFoto(this, ${s.id})" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid #34d399;"></td>
+          <td><strong>${s.nombre}</strong></td>
+          <td>${s.sucursal}</td>
+          <td>${s.horario}</td>
+          <td>${s.autosVendidos} autos</td>
+          <td style="color:#4ade80; font-weight:800;">$${s.ventasTotales.toLocaleString("es-MX")} MXN</td>
+          <td style="color:#38bdf8; font-weight:700;">$${s.sueldo.toLocaleString("es-MX")} MXN</td>
+          <td><button type="button" class="gm-action-btn inv" onclick="prepararSueldoGM(${s.id})">Editar</button></td>
+        </tr>
+      `).join("");
+
+      const ticketsRowsEl = document.getElementById("gmTicketsRows");
+      if (ticketsRowsEl) {
+        if (ticketsEmitidosGM.length === 0) {
+          ticketsRowsEl.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#94a3b8;">Aún no se han agendado citas ni pruebas de manejo.</td></tr>`;
+        } else {
+          ticketsRowsEl.innerHTML = ticketsEmitidosGM.map(t => `
+            <tr>
+              <td><strong>${t.folio}</strong></td>
+              <td style="color:#38bdf8; font-weight:700;">${t.usuarioRegistrado}</td>
+              <td>${t.correoUsuario}</td>
+              <td><strong>${t.solicitante}</strong></td>
+              <td><strong>${t.ciudad}</strong><br><span style="font-size:0.76rem; color:#94a3b8;">${t.direccionSucursal}</span></td>
+              <td>${t.telefono}</td>
+              <td style="color:#4ade80; font-weight:700;">${t.fechaHoraCita}</td>
+              <td><strong>${t.vehiculo}</strong><br><span style="font-size:0.76rem; color:#cbd5e1;">${t.tramite} • Asesor: ${t.secretario}</span></td>
+              <td style="color:#4ade80; font-weight:700;">${t.precio}</td>
+              <td>${t.fechaEmision}</td>
+            </tr>
+          `).join("");
+        }
+      }
+
+      document.getElementById("gmMovRows").innerHTML = movimientosGM.map(m => `
+        <tr>
+          <td><strong>${m.id}</strong></td>
+          <td>${m.fecha}</td>
+          <td><span class="gm-badge">${m.tipo}</span></td>
+          <td>${m.detalle}</td>
+          <td style="color:#4ade80; font-weight:700;">${m.monto > 0 ? "$" + m.monto.toLocaleString("es-MX") + " MXN" : "Operativo"}</td>
+        </tr>
+      `).join("");
+
+      const inspHtml = bitacoraCalidadGG.map(i => {
+        const cls = i.dictamen === "Aprobado" ? "" : (i.dictamen === "Retrabajo" ? "warn" : "low");
+        return `
+          <tr>
+            <td><strong>${i.folio}</strong></td>
+            <td>${i.modelo}</td>
+            <td>${i.area}</td>
+            <td>${i.unidades}</td>
+            <td><span class="gm-badge ${cls}">${i.dictamen}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      const calModelosHtml = vceCars.map(c => {
+        const cls = c.dictamenCalidad === "Aprobado" ? "" : (c.dictamenCalidad === "Retrabajo" ? "warn" : "low");
+        return `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td style="color:#fbbf24; font-weight:800;">${c.calidadPct}%</td>
+            <td style="color:#fca5a5; font-weight:700;">${c.fallas}</td>
+            <td style="color:#fbbf24; font-weight:700;">${c.retrabajo}</td>
+            <td><strong>${c.inventario}</strong> autos</td>
+            <td><span class="gm-badge ${cls}">${c.dictamenCalidad}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      const venModelosHtml = vceCars.map(c => `
+        <tr>
+          <td><strong>${c.name}</strong></td>
+          <td>${c.price}</td>
+          <td style="color:#4ade80; font-weight:700;">${c.enVentas} autos</td>
+          <td><strong>${c.inventario}</strong> disponibles</td>
+          <td style="color:#38bdf8; font-weight:800;">$${(c.enVentas * c.unitPrice).toLocaleString("es-MX")} MXN</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("calRoleAvgPct").textContent = `${avgCalidad}%`;
+      document.getElementById("calRoleRetrabajo").textContent = `${totalRetrabajo} autos`;
+      document.getElementById("calRoleFallas").textContent = `${totalFallas} autos`;
+      document.getElementById("calRoleStock").textContent = `${totalStock} autos`;
+      document.getElementById("rolCalInspRows").innerHTML = inspHtml;
+      document.getElementById("rolCalModelosRows").innerHTML = calModelosHtml;
+
+      document.getElementById("venRoleUnits").textContent = `${totalSoldUnits} autos`;
+      document.getElementById("venRoleMoney").textContent = `$${totalSoldMoney.toLocaleString("es-MX")} MXN`;
+      document.getElementById("venRoleStock").textContent = `${totalStock} autos`;
+      document.getElementById("rolVenModelosRows").innerHTML = venModelosHtml;
+
+      if (isGerenteGeneralExacto) {
+        document.getElementById("ggCalInspRows").innerHTML = inspHtml;
+        document.getElementById("ggCalModelosRows").innerHTML = calModelosHtml;
+        document.getElementById("ggVenModelosRows").innerHTML = venModelosHtml;
+
+        document.getElementById("ggTotalFallas").textContent = `${totalFallas} autos`;
+        document.getElementById("ggTotalRetrabajo").textContent = `${totalRetrabajo} autos`;
+        document.getElementById("ggTotalIncidencias").textContent = `${totalIncidencias} autos`;
+
+        document.getElementById("ggFallasRetrabajoRows").innerHTML = vceCars.map(c => {
+          const inc = c.fallas + c.retrabajo;
+          const badgeClass = c.fallas > 0 ? "low" : (c.retrabajo > 0 ? "warn" : "");
+          const estadoTxt = c.fallas > 0 ? "Con Falla" : (c.retrabajo > 0 ? "En Retrabajo" : "Sin Incidencias");
+          return `
+            <tr>
+              <td><strong>${c.name}</strong></td>
+              <td style="color:#f87171; font-weight:800;">${c.fallas} autos</td>
+              <td style="color:#fbbf24; font-weight:800;">${c.retrabajo} autos</td>
+              <td style="color:#c084fc; font-weight:800;">${inc} autos</td>
+              <td><span class="gm-badge ${badgeClass}">${estadoTxt}</span></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      actualizarGraficasGM();
+    }
+
+    /* =======================================================================
+       CITAS, PRUEBA DE MANEJO Y TICKET
+       ======================================================================= */
+    function iniciarCita(nombreAuto, precioAuto, tramite = "Cita Oficial") {
+      autoEnProceso.name = nombreAuto;
+      autoEnProceso.price = precioAuto;
+      autoEnProceso.tramite = tramite;
+      document.getElementById("chkCarTitle").textContent = "Agendar Cita para: " + nombreAuto;
+      document.getElementById("checkoutModal").style.display = "flex";
+      validarSistemaEstricto();
+    }
+
+    function agendarPrueba(carId) {
+      const autoEncontrado = vceCars.find(c => c.id === carId);
+      if (!autoEncontrado) return;
+
+      autoEnProceso.name = autoEncontrado.name;
+      autoEnProceso.price = autoEncontrado.price;
+      autoEnProceso.tramite = "Prueba de Manejo y Asesoría";
+
+      document.getElementById("testDriveTitle").textContent = "Prueba de Manejo e Interiores: " + autoEncontrado.name;
+      document.getElementById("testDriveSub").textContent = "Conoce los elementos de cabina y confort para " + autoEncontrado.name;
+
+      const container = document.getElementById("interiorsContainer");
+      container.innerHTML = autoEncontrado.interiores.map(item => `
+        <div class="interior-item">
+          <img src="${item.img}" alt="${item.name}">
+          <div class="interior-info">
+            <h4>${item.name}</h4>
+            <p>${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById("interiorsModal").style.display = "flex";
+    }
+
+    function cerrarInteriores() {
+      document.getElementById("interiorsModal").style.display = "none";
+    }
+
+    function continuarAgendarDesdePrueba() {
+      document.getElementById("interiorsModal").style.display = "none";
+      autoEnProceso.tramite = "Prueba de Manejo y Asesoría";
+      document.getElementById("chkCarTitle").textContent = "Agendar Cita de Prueba: " + autoEnProceso.name;
+      document.getElementById("checkoutModal").style.display = "flex";
+      validarSistemaEstricto();
+    }
+
+    function cerrarCheckout() {
+      document.getElementById("checkoutModal").style.display = "none";
+    }
+
+    function validarSistemaEstricto() {
+      const name = document.getElementById("chkName").value.trim();
+      const city = document.getElementById("chkCity").value.trim().toLowerCase();
+      const address = document.getElementById("chkAddress").value.trim();
+      const phone = document.getElementById("chkPhone").value.trim();
+      const date = document.getElementById("chkDate").value;
+
+      const errName = document.getElementById("errName");
+      const errCity = document.getElementById("errCity");
+      const errAddress = document.getElementById("errAddress");
+      const errPhone = document.getElementById("errPhone");
+
+      const btnCancelar = document.getElementById("btnCancelar");
+      const btnContinuar = document.getElementById("btnContinuar");
+
+      let valido = true;
+
+      if (name.split(/\s+/).length < 2) {
+        errName.textContent = "⚠️ Ingrese nombre y apellido.";
+        valido = false;
+      } else {
+        errName.textContent = "";
+      }
+
+      const sucursalesValidas = ['delicias', 'juárez', 'juarez', 'chihuahua', 'monterrey', 'cdmx', 'torreón', 'torreon', 'san luis potosí', 'san luis potosi', 'guanajuato', 'victoria', 'guadalajara', 'jalisco'];
+      if (!sucursalesValidas.some(suc => city.includes(suc)) || city.length < 4) {
+        errCity.textContent = "⚠️ Sucursal oficial requerida.";
+        valido = false;
+      } else {
+        errCity.textContent = "";
+      }
+
+      if (address.length < 5) {
+        errAddress.textContent = "⚠️ Dirección requerida.";
+        valido = false;
+      } else {
+        errAddress.textContent = "";
+      }
+
+      if (!/^\d{10}$/.test(phone)) {
+        errPhone.textContent = "⚠️ Exactamente 10 dígitos.";
+        valido = false;
+      } else {
+        errPhone.textContent = "";
+      }
+
+      if (!date) valido = false;
+
+      if (valido) {
+        btnCancelar.className = "btn btn-cancel-on";
+        btnCancelar.removeAttribute("disabled");
+        btnContinuar.className = "btn btn-submit-on";
+        btnContinuar.removeAttribute("disabled");
+      } else {
+        btnCancelar.className = "btn btn-off";
+        btnCancelar.setAttribute("disabled", "true");
+        btnContinuar.className = "btn btn-off";
+        btnContinuar.setAttribute("disabled", "true");
+      }
+    }
+
+    function obtenerDatosSucursal(ciudad) {
+      const c = ciudad.toLowerCase();
+      if (c.includes('delicias')) return { secretario: 'Paco Valverde', direccionReal: 'Sucursal Delicias — Av. Tecnológico S/N, Col. Lote 4, C.P. 33000, Delicias, Chih.' };
+      if (c.includes('juárez') || c.includes('juarez')) return { secretario: 'Álex Usero', direccionReal: 'Sucursal Juárez — Av. Paseo Triunfo de la República #4450, Col. Partido Escobedo, C.P. 32330, Cd. Juárez, Chih.' };
+      if (c.includes('chihuahua')) return { secretario: 'Javier Ballesteros', direccionReal: 'Sucursal Chihuahua Capital — Av. Universidad #2300, Col. Altavista, C.P. 31200, Chihuahua, Chih.' };
+      if (c.includes('monterrey')) return { secretario: 'Triple H', direccionReal: 'Sucursal Monterrey — Av. Lázaro Cárdenas #2400, Col. Valle Oriente, C.P. 66269, San Pedro Garza García, N.L.' };
+      if (c.includes('cdmx') || c.includes('polanco')) return { secretario: 'Marcelo Ebrad', direccionReal: 'Sucursal CDMX (Polanco) — Av. Presidente Masaryk #350, Col. Polanco III Sección, C.P. 11550, CDMX.' };
+      if (c.includes('torreón') || c.includes('torreon')) return { secretario: 'Omar García Harfuch', direccionReal: 'Sucursal Torreón — Blvd. Independencia #1300 Oriente, Col. Los Ángeles, C.P. 27140, Torreón, Coah.' };
+      if (c.includes('san luis')) return { secretario: 'Roberto Velasco', direccionReal: 'Sucursal San Luis Potosí — Av. Venustiano Carranza #1250, Col. Tequisquiapan, C.P. 78250, San Luis Potosí, S.L.P.' };
+      if (c.includes('guanajuato')) return { secretario: 'Paco Valero', direccionReal: 'Sucursal Guanajuato — Calle Ponciano Aguilar #12, Col. Zona Centro, C.P. 36000, Guanajuato, Gto.' };
+      if (c.includes('guadalajara') || c.includes('jalisco')) return { secretario: 'Michael Jackson', direccionReal: 'Sucursal Guadalajara — Av. Las Américas #1545, Col. Providencia, C.P. 44630, Guadalajara, Jal.' };
+      if (c.includes('victoria')) return { secretario: 'Donald Trompas', direccionReal: 'Sucursal Victoria — Blvd. Praxedis Balboa #1500, Col. Centro, C.P. 87000, Cd. Victoria, Tamps.' };
+      return { secretario: 'Paco Valverde', direccionReal: 'Sucursal General VcE Autos Eléctricos MX' };
+    }
+
+    function procesarCitaFinal(event) {
+      event.preventDefault();
+      const nombre = document.getElementById("chkName").value.trim();
+      const ciudad = document.getElementById("chkCity").value.trim();
+      const direccionDomicilio = document.getElementById("chkAddress").value.trim();
+      const telefono = document.getElementById("chkPhone").value.trim();
+      const fechaCita = document.getElementById("chkDate").value;
+
+      const datosSucursal = obtenerDatosSucursal(ciudad);
+      const folio = 'C-202611' + Math.floor(100 + Math.random() * 900);
+      const fechaHoy = new Date().toLocaleDateString('es-MX');
+      const fechaHoraCita = fechaCita + " (10:00 AM)";
+      const usuarioReg = nombreUsuarioRegistrado || nombre;
+      const correoReg = correoIngresado || "No especificado";
+      const tramiteTxt = autoEnProceso.tramite || "Prueba y Asesoría";
+
+      ticketsEmitidosGM.unshift({
+        folio,
+        fechaEmision: fechaHoy,
+        usuarioRegistrado: usuarioReg,
+        correoUsuario: correoReg,
+        solicitante: nombre,
+        ciudad,
+        direccionDomicilio,
+        direccionSucursal: datosSucursal.direccionReal,
+        secretario: datosSucursal.secretario,
+        telefono,
+        fechaHoraCita,
+        vehiculo: autoEnProceso.name,
+        tramite: tramiteTxt,
+        precio: autoEnProceso.price
+      });
+
+      agregarMovGM(
+        "Cita / Prueba",
+        `${folio} | Usuario: ${usuarioReg} (${correoReg}) | ${autoEnProceso.name} — ${nombre} en ${ciudad} (${fechaHoraCita})`,
+        0
+      );
+
+      document.getElementById("tktFolio").textContent = "FOLIO: " + folio;
+      document.getElementById("tktDate").textContent = "Fecha: " + fechaHoy;
+      document.getElementById("tktRegUser").textContent = usuarioReg;
+      document.getElementById("tktRegEmail").textContent = correoReg;
+      document.getElementById("tktClient").textContent = nombre;
+      document.getElementById("tktCity").textContent = ciudad;
+      document.getElementById("tktSecretary").textContent = datosSucursal.secretario;
+      document.getElementById("tktAddress").textContent = datosSucursal.direccionReal;
+      document.getElementById("tktPhone").textContent = telefono;
+      document.getElementById("tktAppointmentDate").textContent = fechaHoraCita;
+      document.getElementById("tktCarName").textContent = autoEnProceso.name;
+      document.getElementById("tktTramite").textContent = tramiteTxt;
+      document.getElementById("tktAmount").textContent = autoEnProceso.price;
+
+      renderizarGM();
+
+      document.getElementById("checkoutModal").style.display = "none";
+      document.getElementById("ticketModal").style.display = "flex";
+    }
+
+    function cerrarTicket() {
+      document.getElementById("ticketModal").style.display = "none";
+    }
+  </script>
+</body>
+</html>
